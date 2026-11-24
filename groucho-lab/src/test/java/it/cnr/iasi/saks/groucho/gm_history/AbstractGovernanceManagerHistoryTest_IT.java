@@ -85,9 +85,26 @@ public abstract class AbstractGovernanceManagerHistoryTest_IT {
 	private String differentNonce;
 
 	/**
+	 * Factory method of the suite: each concrete test class returns the Governance Manager it
+	 * verifies. It is called before every test ({@link #setUp()}) and by the tests that need a
+	 * second, independent instance of the same manager.
+	 *
 	 * @return a new instance of the concrete Governance Manager under test
 	 */
 	protected abstract AbstractGovernanceManagerHistory createGovernanceManager();
+
+	/**
+	 * Marks a state on the test server directly, without going through the manager under test.
+	 * Each concrete test class must use the same client (and therefore the same endpoints) that its
+	 * manager queries in {@code isStateUnknown}: the plain {@code StateObserver} endpoints for
+	 * {@link GovernanceManagerBasic}, the {@code StateObserverLSH} endpoints for
+	 * {@link GovernanceManagerByHistory_HASH}. A state marked on other endpoints would never be
+	 * seen by the manager.
+	 *
+	 * @param processedState the state already converted by {@code processState} of the manager
+	 * @throws LSHException if the server is unreachable or answers with an error
+	 */
+	protected abstract void markOnServer(String processedState) throws LSHException;
 
 	/**
 	 * Points the managers to the server dedicated to the tests, never to the experiment one
@@ -116,6 +133,10 @@ public abstract class AbstractGovernanceManagerHistoryTest_IT {
 		startTestServer();
 	}
 
+	/**
+	 * Stops the test server at the end of the suite, but only if {@link #setUpTestServer()} started
+	 * it: a server that was already running is left as it is.
+	 */
 	@AfterClass
 	public static void tearDownTestServer() throws InterruptedException {
 		stopTestServer();
@@ -123,6 +144,13 @@ public abstract class AbstractGovernanceManagerHistoryTest_IT {
 
 	// ------------------------------------------------------------ test server
 
+	/**
+	 * Starts groucho-lsh-rest on {@value #TEST_SERVER_PORT} with {@value #TEST_SERVER_SCRIPT}, writing
+	 * its output to {@value #TEST_SERVER_LOG}, and waits until it answers (at most
+	 * {@value #TEST_SERVER_STARTUP_TIMEOUT_MS} ms, polling every {@value #TEST_SERVER_POLL_MS} ms).
+	 * The whole suite fails if the script is missing, if the server exits during startup or if it
+	 * does not answer in time; in the last case the process is stopped before failing.
+	 */
 	private static void startTestServer() throws IOException, InterruptedException {
 		// surefire and the IDEs run the tests from the groucho-lab module directory
 		File moduleDir = new File(System.getProperty("user.dir"));
@@ -158,7 +186,10 @@ public abstract class AbstractGovernanceManagerHistoryTest_IT {
 				+ log.getAbsolutePath());
 	}
 
-	/** Stops the server only if it was started by this suite. */
+	/**
+	 * Stops the server only if it was started by this suite: first gently, then forcibly if it has
+	 * not exited within {@value #TEST_SERVER_SHUTDOWN_TIMEOUT_MS} ms.
+	 */
 	private static void stopTestServer() throws InterruptedException {
 		if (testServerProcess == null) {
 			return;
@@ -171,7 +202,16 @@ public abstract class AbstractGovernanceManagerHistoryTest_IT {
 		testServerProcess = null;
 	}
 
-	/** Read-only check: without a server every evaluateActivation would return false. */
+	/**
+	 * Checks that a groucho-lsh-rest server answers on the given address. Without a server every
+	 * {@code evaluateActivation} would return false, and the tests would fail for the wrong reason.
+	 *
+	 * The check is read-only: it asks about a random state, which is never marked, so it leaves no
+	 * trace in the history of the server.
+	 *
+	 * @param urlBasePath base address of the server
+	 * @return true if the server answered, false if it is unreachable or answered with an error
+	 */
 	private static boolean isServerReachable(String urlBasePath) {
 		StateObserver probe = new StateObserverRestClientFactory(urlBasePath).getStateObserver();
 		try {
@@ -182,6 +222,11 @@ public abstract class AbstractGovernanceManagerHistoryTest_IT {
 		}
 	}
 
+	/**
+	 * Prepares every test: new random nonces (so the default and the different state of this test
+	 * have never been seen by the server), the counter of the dummy in-vivo test set to zero and a
+	 * new instance of the manager under test.
+	 */
 	@Before
 	public void setUp() {
 		// no server reset: isolation comes from new states in every test
@@ -194,8 +239,29 @@ public abstract class AbstractGovernanceManagerHistoryTest_IT {
 	// -------------------------------------------------------------- utilities
 
 	/**
-	 * Long random string: the carved state of a test must not look similar (for LSH) to the
-	 * ones of previous runs, which would differ only in this part.
+	 * Address of the server used by the suite, the same one the managers under test read: the
+	 * value given with -Dgroucho.lsh.rest_client.urlBasePath=..., or {@value #TEST_SERVER_URL_BASE_PATH},
+	 * which {@link #setUpTestServer()} sets as system property when none is given. The
+	 * implementations of {@link #markOnServer(String)} must use it, so that the states marked by
+	 * the tests end up on the server that the managers query.
+	 *
+	 * @return the base address of the groucho-lsh-rest server of the tests
+	 */
+	protected static String testServerUrlBasePath() {
+		String urlBasePath = System.getProperty(PropertyUtil.LSH_REST_CLIENT_URL_BASE_PATH_LABEL);
+		if ((urlBasePath == null) || urlBasePath.trim().isEmpty()) {
+			return TEST_SERVER_URL_BASE_PATH;
+		}
+		return urlBasePath.trim();
+	}
+
+	/**
+	 * Builds a long random string ({@value #NONCE_UUIDS} UUIDs without dashes) to put into the
+	 * states of a test. The server is never reset, so the states of earlier runs are still there:
+	 * the random part must dominate the carved state, otherwise the state of this test could look
+	 * similar (for LSH) to an old one, which would differ only in this part.
+	 *
+	 * @return a hexadecimal string of 32 * {@value #NONCE_UUIDS} characters
 	 */
 	private static String randomNonce() {
 		StringBuilder nonce = new StringBuilder();
@@ -205,36 +271,73 @@ public abstract class AbstractGovernanceManagerHistoryTest_IT {
 		return nonce.toString();
 	}
 
+	/**
+	 * Builds the Context that the instrumentation would pass to the manager when the method
+	 * {@value #INSTRUMENTED_METHOD} of the given object is called. The in-vivo test of the Context is
+	 * {@link GMHistoryDummyInvivoTest}, which only counts its invocations.
+	 *
+	 * @param instrumentedObject the object whose state the manager carves
+	 * @return the Context pointing to the object and to the dummy in-vivo test
+	 */
 	protected Context createContext(Object instrumentedObject) {
 		return new Context(instrumentedObject, instrumentedObject.getClass().getName(), INSTRUMENTED_METHOD,
 				GMHistoryDummyInvivoTest.class.getName(), GMHistoryDummyInvivoTest.INVIVO_TEST_METHOD);
 	}
 
-	/** Two calls within the same test return distinct objects with the same state. */
+	/**
+	 * Builds the "default" object of the current test. Its state contains the default nonce, so it
+	 * is new for the server at the start of every test. Two calls within the same test return
+	 * distinct objects with the same state.
+	 *
+	 * @return a new object in the default state of this test
+	 */
 	protected GMHistoryTestClass createDefaultObject() {
 		return new GMHistoryTestClass(1, "defaultLabel_" + this.defaultNonce, true);
 	}
 
-	/** State deliberately very different from the default one, so as not to fall into the same LSH bucket. */
+	/**
+	 * Builds an object whose state is deliberately very different from the default one (every field
+	 * changes, and the nonce is independent), so that the two states do not fall into the same LSH
+	 * bucket.
+	 *
+	 * @return a new object in the different state of this test
+	 */
 	protected GMHistoryTestClass createDifferentObject() {
 		return new GMHistoryTestClass(-987654321, "aCompletelyDifferentLabel_" + this.differentNonce, false);
 	}
 
-	/** Marks the state of the Context on the server, through the same representation used by the manager. */
+	/**
+	 * Marks the state of the Context on the server as already tested, as an earlier in-vivo session
+	 * would have done, but without running one. The state is carved like the manager does, converted
+	 * with {@code processState} of the manager and sent with {@link #markOnServer(String)}: the
+	 * representation and the endpoints are the ones the manager later queries.
+	 *
+	 * @param manager the manager whose representation of the state is used
+	 * @param context the Context whose instrumented object is carved
+	 */
 	protected void markContextState(AbstractGovernanceManagerHistory manager, Context context)
 			throws ClassNotFoundException, LSHException {
 		String carvedState = new StateCarver(context).carveAllFields();
-		manager.markState(manager.processState(carvedState));
+		this.markOnServer(manager.processState(carvedState));
 	}
+
 
 	// -------------------------------------------------------------------- test
 
+	/**
+	 * Without a Context there is no state to carve: the manager must not activate the session (and
+	 * must not throw).
+	 */
 	@Test
 	public void nullContextIsNotActivatedTest() {
 		boolean condition = this.gm.evaluateActivation(null);
 		Assert.assertFalse(condition);
 	}
 
+	/**
+	 * A state that has never been marked on the server is new: its first evaluation must activate
+	 * the in-vivo session.
+	 */
 	@Test
 	public void unknownStateIsActivatedTest() {
 		Context context = this.createContext(this.createDefaultObject());
@@ -244,6 +347,10 @@ public abstract class AbstractGovernanceManagerHistoryTest_IT {
 		Assert.assertTrue("A state never marked must activate the session", condition);
 	}
 
+	/**
+	 * A state already marked on the server has already been tested: its evaluation must not
+	 * activate the session.
+	 */
 	@Test
 	public void markedStateIsNotActivatedTest() throws ClassNotFoundException, LSHException {
 		Context context = this.createContext(this.createDefaultObject());
@@ -254,6 +361,11 @@ public abstract class AbstractGovernanceManagerHistoryTest_IT {
 		Assert.assertFalse("An already marked state must not activate the session", condition);
 	}
 
+	/**
+	 * Like {@link #markedStateIsNotActivatedTest()}, but evaluating the marked state
+	 * {@value #MULTIPLE_CHECKS} times: the answer must stay the same, so evaluating does not change
+	 * what the server knows.
+	 */
 	@Test
 	public void markedStateIsNotActivatedMultipleChecksTest() throws ClassNotFoundException, LSHException {
 		Context context = this.createContext(this.createDefaultObject());
@@ -265,6 +377,13 @@ public abstract class AbstractGovernanceManagerHistoryTest_IT {
 		}
 	}
 
+	/**
+	 * Whole cycle without marking by hand: the first evaluation activates the session,
+	 * {@code doInvivoTestingSession} runs the in-vivo test exactly once and then marks the state on
+	 * the server, so the second evaluation of the same state must not activate it again. It checks
+	 * that the manager marks the state it evaluated, with the same client and representation it
+	 * uses to query the server.
+	 */
 	@Test
 	public void stateMarkedByInvivoSessionIsNotActivatedTest() {
 		Context context = this.createContext(this.createDefaultObject());
@@ -281,6 +400,10 @@ public abstract class AbstractGovernanceManagerHistoryTest_IT {
 		Assert.assertFalse("After the session the state is known and must not activate it again", secondEvaluation);
 	}
 
+	/**
+	 * Evaluating a new state {@value #MULTIPLE_CHECKS} times must activate the session every
+	 * time: only the in-vivo session marks a state, {@code evaluateActivation} alone must not.
+	 */
 	@Test
 	public void evaluationDoesNotMarkStateTest() {
 		Context context = this.createContext(this.createDefaultObject());
@@ -291,6 +414,11 @@ public abstract class AbstractGovernanceManagerHistoryTest_IT {
 		}
 	}
 
+	/**
+	 * The history is based on the state, not on the identity of the object: after marking the
+	 * state of an object, another instance with the same field values must not activate the
+	 * session.
+	 */
 	@Test
 	public void equivalentObjectIsNotActivatedTest() throws ClassNotFoundException, LSHException {
 		Context markedContext = this.createContext(this.createDefaultObject());
@@ -303,6 +431,10 @@ public abstract class AbstractGovernanceManagerHistoryTest_IT {
 		Assert.assertFalse("An object with the same state must not activate the session", condition);
 	}
 
+	/**
+	 * Marking a state must not hide the others: a very different state must still activate the
+	 * session, while the marked one stays known.
+	 */
 	@Test
 	public void differentStateIsActivatedTest() throws ClassNotFoundException, LSHException {
 		Context markedContext = this.createContext(this.createDefaultObject());
@@ -316,6 +448,11 @@ public abstract class AbstractGovernanceManagerHistoryTest_IT {
 		Assert.assertFalse("The marked state stays known", markedCondition);
 	}
 
+	/**
+	 * The state is carved again at every evaluation: after marking an object, changing all its
+	 * fields (same object, same Context) brings it into a new state, which must activate the
+	 * session.
+	 */
 	@Test
 	public void objectModifiedAfterMarkingIsActivatedTest() throws ClassNotFoundException, LSHException {
 		GMHistoryTestClass instrumentedObject = this.createDefaultObject();
@@ -333,6 +470,10 @@ public abstract class AbstractGovernanceManagerHistoryTest_IT {
 		Assert.assertTrue("After the change the object is in a new state", condition);
 	}
 
+	/**
+	 * The history lives on the server, not in the manager: a state marked through one instance
+	 * must be known to another, new instance of the same manager.
+	 */
 	@Test
 	public void historyIsSharedAmongManagerInstancesTest() throws ClassNotFoundException, LSHException {
 		Context context = this.createContext(this.createDefaultObject());
@@ -345,6 +486,11 @@ public abstract class AbstractGovernanceManagerHistoryTest_IT {
 		Assert.assertFalse("Another manager of the same type must see the already marked state", condition);
 	}
 
+	/**
+	 * {@code processState} must give the same result for the same carved state, also across
+	 * different instances of the manager: otherwise a state marked by one instance (or in an
+	 * earlier run, since the server keeps the history) would not be recognised later.
+	 */
 	@Test
 	public void processStateIsDeterministicTest() throws ClassNotFoundException {
 		Context context = this.createContext(this.createDefaultObject());

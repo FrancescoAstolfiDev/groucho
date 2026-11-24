@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Runs it.cnr.iasi.saks.invivoDemoByJsonProperties.InvivoDemoJsonMain on the CROCHET JRE
+# Runs it.cnr.iasi.saks.counter.invivoDemoByJsonProperties.InvivoDemoJsonMain on the CROCHET JRE
 # in the "JSON" version: Counter is not annotated in the source, the @TestableInVivo
 # annotation is added at runtime by the groucho-lab agent, which reads
 # src/test/resources/invivoDemoJson/model.json.
@@ -44,4 +44,4 @@ exec "$CROCHET/jre-inst/bin/java" $DEBUG_OPTS \
 	-Xbootclasspath/p:"$CORE_JAR:$CORE/asm-all-5.0.3.jar:$CRIJ_JAR" \
 	-Dgroucho.config.file.location="$ROOT/groucho-lab/src/test/resources/invivoDemoJson/invivoDemoJson.properties" \
 	-cp "$LAB/test-classes:$LAB/classes:$JACKSON:$LSH_CLIENT" \
-	it.cnr.iasi.saks.invivoDemoByJsonProperties.InvivoDemoJsonMain
+	it.cnr.iasi.saks.counter.invivoDemoByJsonProperties.InvivoDemoJsonMain

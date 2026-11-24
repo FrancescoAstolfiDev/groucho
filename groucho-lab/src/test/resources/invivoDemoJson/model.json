@@ -1,20 +1,20 @@
 {
   "lst" : [
     {
-      "className" : "it.cnr.iasi.saks.invivoDemoByJsonProperties.Counter",
+      "className" : "it.cnr.iasi.saks.counter.invivoDemoByJsonProperties.Counter",
       "methodName" : "incrementa_by_properties",
       "annotation" : {
-        "invivoTestClass" : "it.cnr.iasi.saks.invivoDemoCommon.CounterInvivoTest",
+        "invivoTestClass" : "it.cnr.iasi.saks.counter.invivoDemoCommon.CounterInvivoTest",
         "invivoTest" : "statoInvivoTest",
         "carvingDepth" : 1,
         "pauseOtherThreads" : false
       }
     },
     {
-      "className" : "it.cnr.iasi.saks.invivoDemoByJsonProperties.Counter",
+      "className" : "it.cnr.iasi.saks.counter.invivoDemoByJsonProperties.Counter",
       "methodName" : "raddoppia_by_properties",
       "annotation" : {
-        "invivoTestClass" : "it.cnr.iasi.saks.invivoDemoCommon.CounterInvivoTest",
+        "invivoTestClass" : "it.cnr.iasi.saks.counter.invivoDemoCommon.CounterInvivoTest",
         "invivoTest" : "statoInvivoTest",
         "carvingDepth" : 1,
         "pauseOtherThreads" : false

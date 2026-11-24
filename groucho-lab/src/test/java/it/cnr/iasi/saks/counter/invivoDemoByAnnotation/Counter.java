@@ -15,10 +15,10 @@
  * along with GROUCHO.  If not, see <https://www.gnu.org/licenses/>
  *
  */
-package it.cnr.iasi.saks.invivoDemoByAnnotation;
+package it.cnr.iasi.saks.counter.invivoDemoByAnnotation;
 
 import it.cnr.iasi.saks.groucho.annotation.TestableInVivo;
-import it.cnr.iasi.saks.invivoDemoCommon.CounterUnderTest;
+import it.cnr.iasi.saks.counter.invivoDemoCommon.CounterUnderTest;
 
 /**
  * Class under test (SUT): the method annotated with @TestableInVivo, when
@@ -32,12 +32,12 @@ public class Counter implements CounterUnderTest {
 		this.valore = 0;
 	}
 
-	@TestableInVivo(invivoTestClass = "it.cnr.iasi.saks.invivoDemoCommon.CounterInvivoTest", invivoTest = "statoInvivoTest")
+	@TestableInVivo(invivoTestClass = "it.cnr.iasi.saks.counter.invivoDemoCommon.CounterInvivoTest", invivoTest = "statoInvivoTest")
 	public void incrementa_annotated(int delta) {
 		this.aggiungi(delta);
 	}
 
-	@TestableInVivo(invivoTestClass = "it.cnr.iasi.saks.invivoDemoCommon.CounterInvivoTest", invivoTest = "statoInvivoTest")
+	@TestableInVivo(invivoTestClass = "it.cnr.iasi.saks.counter.invivoDemoCommon.CounterInvivoTest", invivoTest = "statoInvivoTest")
 	public void raddoppia_annotated() {
 		this.raddoppia();
 	}

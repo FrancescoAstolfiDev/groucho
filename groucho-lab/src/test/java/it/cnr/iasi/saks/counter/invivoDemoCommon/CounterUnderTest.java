@@ -15,7 +15,7 @@
  * along with GROUCHO.  If not, see <https://www.gnu.org/licenses/>
  *
  */
-package it.cnr.iasi.saks.invivoDemoCommon;
+package it.cnr.iasi.saks.counter.invivoDemoCommon;
 
 /**
  * What the shared in-vivo test uses of the two Counter classes (annotated version

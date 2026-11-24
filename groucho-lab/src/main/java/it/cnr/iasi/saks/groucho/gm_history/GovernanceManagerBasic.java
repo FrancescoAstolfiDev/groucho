@@ -36,7 +36,6 @@ public class GovernanceManagerBasic extends AbstractGovernanceManagerHistory {
 
 	@Override
 	protected String processState(String carvedState) {
-
 		return carvedState;
 	}
 

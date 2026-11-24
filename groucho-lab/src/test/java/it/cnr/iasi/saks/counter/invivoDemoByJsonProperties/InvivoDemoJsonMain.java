@@ -15,7 +15,7 @@
  * along with GROUCHO.  If not, see <https://www.gnu.org/licenses/>
  *
  */
-package it.cnr.iasi.saks.invivoDemoByJsonProperties;
+package it.cnr.iasi.saks.counter.invivoDemoByJsonProperties;
 
 public class InvivoDemoJsonMain {
 

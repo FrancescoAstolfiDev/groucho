@@ -17,6 +17,8 @@
  */
 package it.cnr.iasi.saks.groucho.gm_history;
 
+import it.cnr.iasi.saks.groucho.lsh.exceptions.LSHException;
+import it.cnr.iasi.saks.groucho.lsh.rest_client.StateObserverRestClientFactory;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -29,13 +31,28 @@ import it.cnr.iasi.saks.groucho.common.StateCarver;
  */
 public class GovernanceManagerByHistory_HASHTest_IT extends AbstractGovernanceManagerHistoryTest_IT {
 
+	/** Exactly 16 lowercase hexadecimal digits: the format of a 64-bit hash produced by processState. */
 	private static final String HEX_64_BIT_REGEX = "[0-9a-f]{16}";
 
+	/** @return a new {@link GovernanceManagerByHistory_HASH}, the manager verified by this suite */
 	@Override
 	protected AbstractGovernanceManagerHistory createGovernanceManager() {
 		return new GovernanceManagerByHistory_HASH();
 	}
 
+	/**
+	 * Marks the state through the {@code StateObserverLSH} endpoints, the same ones that
+	 * {@link GovernanceManagerByHistory_HASH} queries: the server receives the hash of the state.
+	 */
+	@Override
+	protected void markOnServer(String processedState) throws LSHException {
+		new StateObserverRestClientFactory(testServerUrlBasePath()).getStateObserverLSH().markState(processedState);
+	}
+
+	/**
+	 * Checks the hash against the reference vectors of the 64-bit FNV-1a algorithm: the value must
+	 * not depend on the JVM, because the server keeps the marked hashes across runs.
+	 */
 	@Test
 	public void processStateKnownVectorsTest() {
 		// reference vectors of the 64-bit FNV-1a algorithm
@@ -44,6 +61,10 @@ public class GovernanceManagerByHistory_HASHTest_IT extends AbstractGovernanceMa
 		Assert.assertEquals("85944171f73967e8", this.gm.processState("foobar"));
 	}
 
+	/**
+	 * The hash of a real carved state must be 16 hexadecimal digits: only such characters can travel
+	 * safely in the path of the LSH endpoints.
+	 */
 	@Test
 	public void processStateIsHex64BitTest() throws ClassNotFoundException {
 		String carvedState = new StateCarver(this.createContext(this.createDefaultObject())).carveAllFields();
@@ -53,6 +74,10 @@ public class GovernanceManagerByHistory_HASHTest_IT extends AbstractGovernanceMa
 		Assert.assertTrue("Invalid hash: " + processedState, processedState.matches(HEX_64_BIT_REGEX));
 	}
 
+	/**
+	 * The default and the different state of the suite must have different hashes: otherwise marking
+	 * one would hide the other and {@code differentStateIsActivatedTest} would fail.
+	 */
 	@Test
 	public void differentStatesHaveDifferentHashesTest() throws ClassNotFoundException {
 		String carvedState = new StateCarver(this.createContext(this.createDefaultObject())).carveAllFields();

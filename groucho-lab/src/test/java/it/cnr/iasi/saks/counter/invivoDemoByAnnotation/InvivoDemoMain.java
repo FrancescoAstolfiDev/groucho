@@ -15,7 +15,7 @@
  * along with GROUCHO.  If not, see <https://www.gnu.org/licenses/>
  *
  */
-package it.cnr.iasi.saks.invivoDemoByAnnotation;
+package it.cnr.iasi.saks.counter.invivoDemoByAnnotation;
 
 /**
  * Entry point to run/debug the demo outside Maven (e.g. from IntelliJ).

@@ -15,9 +15,9 @@
  * along with GROUCHO.  If not, see <https://www.gnu.org/licenses/>
  *
  */
-package it.cnr.iasi.saks.invivoDemoByJsonProperties;
+package it.cnr.iasi.saks.counter.invivoDemoByJsonProperties;
 
-import it.cnr.iasi.saks.invivoDemoCommon.CounterUnderTest;
+import it.cnr.iasi.saks.counter.invivoDemoCommon.CounterUnderTest;
 
 /*
  * Same class as in the invivoDemoByAnnotation demo, but WITHOUT @TestableInVivo:

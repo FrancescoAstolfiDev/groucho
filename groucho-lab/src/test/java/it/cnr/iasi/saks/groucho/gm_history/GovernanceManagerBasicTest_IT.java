@@ -17,6 +17,8 @@
  */
 package it.cnr.iasi.saks.groucho.gm_history;
 
+import it.cnr.iasi.saks.groucho.lsh.exceptions.LSHException;
+import it.cnr.iasi.saks.groucho.lsh.rest_client.StateObserverRestClientFactory;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -28,11 +30,25 @@ import it.cnr.iasi.saks.groucho.common.StateCarver;
  */
 public class GovernanceManagerBasicTest_IT extends AbstractGovernanceManagerHistoryTest_IT {
 
+	/** @return a new {@link GovernanceManagerBasic}, the manager verified by this suite */
 	@Override
 	protected AbstractGovernanceManagerHistory createGovernanceManager() {
 		return new GovernanceManagerBasic();
 	}
 
+	/**
+	 * Marks the state through the plain {@code StateObserver} endpoints, the same ones that
+	 * {@link GovernanceManagerBasic} queries: the server receives the carved state as it is.
+	 */
+	@Override
+	protected void markOnServer(String processedState) throws LSHException {
+		new StateObserverRestClientFactory(testServerUrlBasePath()).getStateObserver().markState(processedState);
+	}
+
+	/**
+	 * {@link GovernanceManagerBasic} does not transform the state: {@code processState} must return
+	 * the carved state unchanged.
+	 */
 	@Test
 	public void processStateIsIdentityTest() throws ClassNotFoundException {
 		String carvedState = new StateCarver(this.createContext(this.createDefaultObject())).carveAllFields();

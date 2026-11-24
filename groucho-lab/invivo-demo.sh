@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Runs it.cnr.iasi.saks.invivoDemoByAnnotation.InvivoDemoMain on the CROCHET JRE with
+# Runs it.cnr.iasi.saks.counter.invivoDemoByAnnotation.InvivoDemoMain on the CROCHET JRE with
 # the same arguments used by failsafe in the root pom.
 #
 #   ./invivo-demo.sh           normal run
@@ -36,4 +36,4 @@ exec "$CROCHET/jre-inst/bin/java" $DEBUG_OPTS \
 	-Xbootclasspath/p:"$CORE_JAR:$CORE/asm-all-5.0.3.jar:$CRIJ_JAR" \
 	-Dgroucho.config.file.location="$ROOT/groucho-lab/src/test/resources/invivoDemoAnnotation/invivoDemoAnnotation.properties" \
 	-cp "$LAB/classes:$LAB/test-classes:$CORE/test-classes:$CORE/classes:$JACKSON:$LSH_CLIENT" \
-	it.cnr.iasi.saks.invivoDemoByAnnotation.InvivoDemoMain
+	it.cnr.iasi.saks.counter.invivoDemoByAnnotation.InvivoDemoMain
