@@ -639,6 +639,130 @@
 			</build>
 		</profile>
 
+		<!-- JPacman game with in-vivo sessions that run the ORIGINAL tests of jpacman-framework
+		     (jar with classifier "tests") as they are, during the live game. It starts the main class of the framework,
+		     nl.tudelft.jpacman.Launcher, opens the game window and waits until it is closed.
+		     Run it from the repository root:
+		       mvn -PpacmanGameProfile verify -pl groucho-lab
+		     The in-vivo session is activated on a move of the running game with the probability p of
+		     TestGovernanceManager_ActivationWithProbability (groucho-core, field "probability", 0.5):
+		     to change it, edit that value and reinstall groucho-core (mvn -q install -pl groucho-core -DskipTests) -->
+		<profile>
+			<id>pacmanGameProfile</id>
+			<activation>
+				<activeByDefault>false</activeByDefault>
+			</activation>
+			<properties>
+				<!-- no unit or integration tests: this profile only plays the game -->
+				<skipTests>true</skipTests>
+				<pacman.game.mainClass>nl.tudelft.jpacman.Launcher</pacman.game.mainClass>
+				<pacman.game.config>${basedir}/src/test/resources/demoPacman/testingConfPacmanOriginalSuite.properties</pacman.game.config>
+				<!-- log of the games: every game is appended to this file (override with -Dpacman.game.log=...) -->
+				<pacman.game.log>${project.build.directory}/pacman-game.log</pacman.game.log>
+				<!-- extra argument of the game JVM, harmless by default. To debug the game, replace it from the command line:
+				     -Dpacman.game.jvmDebug=-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=5005
+				     (the JVM waits on port 5005 until a debugger attaches). mvnDebug is of no use here: it
+				     debugs Maven, not the game JVM that exec-maven-plugin starts -->
+				<pacman.game.jvmDebug>-Dpacman.game.debug=off</pacman.game.jvmDebug>
+			</properties>
+			<!-- needed only to run the original tests: outside this profile the default build does not see them
+			     (with JUnit 5 on its classpath, surefire would stop running the JUnit 4 tests of groucho-lab) -->
+			<dependencies>
+				<dependency>
+					<groupId>nl.tudelft.jpacman</groupId>
+					<artifactId>jpacman-framework</artifactId>
+					<version>8.1.1</version>
+					<classifier>tests</classifier>
+					<scope>test</scope>
+				</dependency>
+				<!-- the JUnit 5 engine that runs the original tests (it brings junit-jupiter-api) -->
+				<dependency>
+					<groupId>org.junit.jupiter</groupId>
+					<artifactId>junit-jupiter-engine</artifactId>
+					<version>5.1.1</version>
+					<scope>test</scope>
+				</dependency>
+				<!-- the API to start the engine from the in-vivo test class (the one surefire uses) -->
+				<dependency>
+					<groupId>org.junit.platform</groupId>
+					<artifactId>junit-platform-launcher</artifactId>
+					<version>1.1.1</version>
+					<scope>test</scope>
+				</dependency>
+				<dependency>
+					<groupId>org.junit.jupiter</groupId>
+					<artifactId>junit-jupiter-params</artifactId>
+					<version>5.1.1</version>
+					<scope>test</scope>
+				</dependency>
+				<dependency>
+					<groupId>org.assertj</groupId>
+					<artifactId>assertj-core</artifactId>
+					<version>3.9.1</version>
+					<scope>test</scope>
+				</dependency>
+			</dependencies>
+			<build>
+				<plugins>
+					<!-- the classes of the game (src/pacmanGame/java) import JUnit 5: they are test sources
+					     of this profile only, the default build does not compile them -->
+					<plugin>
+						<groupId>org.codehaus.mojo</groupId>
+						<artifactId>build-helper-maven-plugin</artifactId>
+						<version>3.6.0</version>
+						<executions>
+							<execution>
+								<id>add-pacman-game-sources</id>
+								<phase>generate-test-sources</phase>
+								<goals>
+									<goal>add-test-source</goal>
+								</goals>
+								<configuration>
+									<sources>
+										<source>${basedir}/src/pacmanGame/java</source>
+									</sources>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<groupId>org.codehaus.mojo</groupId>
+						<artifactId>exec-maven-plugin</artifactId>
+						<version>1.6.0</version>
+						<executions>
+							<execution>
+								<id>pacman-game</id>
+								<!-- after package: the groucho-lab jar is one of the agents -->
+								<phase>integration-test</phase>
+								<goals>
+									<goal>exec</goal>
+								</goals>
+								<configuration>
+									<executable>${groucho-crochet.build.directory}/jre-inst/bin/java</executable>
+									<classpathScope>test</classpathScope>
+									<arguments>
+										<argument>-Xmx4G</argument>
+										<argument>-agentpath:${groucho-crochet.build.directory}/libtagging.so</argument>
+										<argument>-javaagent:${groucho-crochet.build.directory}/${groucho-crochet.build.finalName}.jar</argument>
+										<argument>-Xbootclasspath/p:${groucho-crochet.build.directory}/${groucho-crochet.build.finalName}.jar</argument>
+										<argument>-javaagent:${groucho-lab.build.directory}/${groucho-lab.build.finalName}.jar</argument>
+										<argument>-javaagent:${groucho-core.build.directory}/${groucho-core.build.finalName}.jar</argument>
+										<argument>-Xbootclasspath/p:${groucho-core.build.directory}/${groucho-core.build.finalName}.jar:${groucho-core.build.directory}/asm-all-5.0.3.jar</argument>
+										<argument>-Dgroucho.config.file.location=${pacman.game.config}</argument>
+										<argument>-Dpacman.game.log=${pacman.game.log}</argument>
+										<argument>${pacman.game.jvmDebug}</argument>
+										<argument>-classpath</argument>
+										<classpath />
+										<argument>${pacman.game.mainClass}</argument>
+									</arguments>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+
 		<!--  -->
 		<profile>
 			<id>jacocoCoverageExperimentProfile</id>

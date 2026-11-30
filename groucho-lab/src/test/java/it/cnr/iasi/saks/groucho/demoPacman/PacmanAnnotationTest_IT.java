@@ -14,7 +14,7 @@ import nl.tudelft.jpacman.level.Player;
 
 /**
  * Checks that the groucho-lab agent has annotated with @TestableInVivo the JPacman
- * methods listed in src/test/resources/demopacman/model.json, and only those.
+ * methods listed in src/test/resources/demoPacman/model.json, and only those.
  * It must run with the agents of the pacmanProfile (mvn -PpacmanProfile verify).
  */
 public class PacmanAnnotationTest_IT {
