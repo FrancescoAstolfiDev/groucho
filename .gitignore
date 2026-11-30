@@ -4,3 +4,5 @@ target/
 bucket.data
 count.data
 C:*
+.venv/
+__pycache__/

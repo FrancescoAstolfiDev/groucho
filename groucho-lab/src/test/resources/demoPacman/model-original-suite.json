@@ -1,0 +1,12 @@
+{
+  "lst" : [ {
+    "className" : "nl.tudelft.jpacman.level.Level",
+    "methodName" : "move",
+    "annotation" : {
+      "invivoTestClass" : "it.cnr.iasi.saks.groucho.demoPacman.PacmanOriginalSuiteInvivoTestClass",
+      "invivoTest" : "invivoTestMethod",
+      "carvingDepth" : 1,
+      "pauseOtherThreads" : false
+    }
+  } ]
+}

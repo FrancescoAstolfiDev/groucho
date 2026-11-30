@@ -1,8 +1,9 @@
 name: Build & Test (JDK 8)
 
 on:
+  # Every branch (master and any branch created from it): a broken build shows up on the first push
   push:
-    branches: [ "master", "feature/**" ]
+    branches: [ "**" ]
   pull_request:
     branches: [ "master" ]
   workflow_dispatch:
@@ -59,6 +60,13 @@ jobs:
       # in @BeforeClass and stop it in @AfterClass
       - name: Build and test
         run: mvn -B -ntp clean install
+
+      # JPacman tests (pacmanProfile of groucho-lab: PacmanAnnotationTest_IT checks that the methods of
+      # demoPacman/model.json have been annotated). Only on feature/pacman and feature/history-gm, and on
+      # pull requests from feature/pacman, so the step is skipped on master even after a merge.
+      - name: JPacman annotation tests (pacmanProfile)
+        if: contains(fromJSON('["feature/pacman","feature/history-gm"]'), github.ref_name) || github.head_ref == 'feature/pacman'
+        run: mvn -B -ntp -PpacmanProfile verify -pl groucho-lab
 
       # Same as the Travis "after_success" step: JaCoCo coverage aggregated in groucho-sonar
       # (carving state tests are excluded there as well). SonarCloud upload is skipped: it needs the IASI-SAKS token
