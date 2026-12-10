@@ -6,3 +6,8 @@ count.data
 C:*
 .venv/
 __pycache__/
+# artefatti spuri di build (property Maven non risolta) e metadati Windows
+${project.build.directory}/
+*:Zone.Identifier
+# kit di governance originale: la sua suite si esegue da fuori, non va nel progetto
+agent-governance/

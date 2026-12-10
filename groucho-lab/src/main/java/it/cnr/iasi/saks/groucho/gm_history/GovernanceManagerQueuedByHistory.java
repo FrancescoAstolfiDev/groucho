@@ -295,7 +295,7 @@ public class GovernanceManagerQueuedByHistory extends GovernanceManagerBasic {
 		}
 		// nextDouble, like the old lab-jpacman manager: same seed, same draws
 		boolean activated = this.random.nextDouble() < this.activationProbability.doubleValue();
-		System.out.println(this.tag() + "state: " + carvedState + " -> activated: " + activated
+		System.out.println(this.tag() + "state: " + describeState(carvedState) + " -> activated: " + activated
 				+ " (p=" + this.activationProbability + ")");
 		return activated;
 	}

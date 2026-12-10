@@ -1,0 +1,270 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="pacman-groucho-concept" name="Classi (concettuale)">
+    <mxGraphModel dx="777" dy="412" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2260" pageHeight="1360" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c11" parent="1" style="shape=folder;fontStyle=1;spacingTop=10;tabWidth=152;tabHeight=22;tabPosition=left;html=1;verticalAlign=top;align=left;spacingLeft=12;fontSize=13;fillColor=#f5f5f5;strokeColor=#666666;opacity=35;" value="Configurazione" vertex="1">
+          <mxGeometry height="760" width="440" x="20" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" parent="1" style="shape=folder;fontStyle=1;spacingTop=10;tabWidth=512;tabHeight=22;tabPosition=left;html=1;verticalAlign=top;align=left;spacingLeft=12;fontSize=13;fillColor=#dae8fc;strokeColor=#6c8ebf;opacity=35;" value="demoPacman  (groucho-lab/src/test/java) - codice sviluppato" vertex="1">
+          <mxGeometry height="760" width="900" x="490" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" parent="1" style="shape=folder;fontStyle=1;spacingTop=10;tabWidth=384;tabHeight=22;tabPosition=left;html=1;verticalAlign=top;align=left;spacingLeft=12;fontSize=13;fillColor=#fff2cc;strokeColor=#d6b656;opacity=35;" value="JPacman  (nl.tudelft.jpacman, usato com&#39;e&#39;)" vertex="1">
+          <mxGeometry height="760" width="820" x="1420" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" parent="1" style="shape=folder;fontStyle=1;spacingTop=10;tabWidth=200;tabHeight=22;tabPosition=left;html=1;verticalAlign=top;align=left;spacingLeft=12;fontSize=13;fillColor=#d5e8d4;strokeColor=#82b366;opacity=35;" value="groucho-lab  (agent)" vertex="1">
+          <mxGeometry height="400" width="700" x="20" y="850" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" parent="1" style="shape=folder;fontStyle=1;spacingTop=10;tabWidth=232;tabHeight=22;tabPosition=left;html=1;verticalAlign=top;align=left;spacingLeft=12;fontSize=13;fillColor=#f8cecc;strokeColor=#b85450;opacity=35;" value="groucho-core  +  CROCHET" vertex="1">
+          <mxGeometry height="400" width="1490" x="750" y="850" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" parent="1" style="shape=note;size=14;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;fillColor=#ffffff;strokeColor=#666666;" value="&lt;b&gt;demoPacman/model.json&lt;/b&gt;&lt;br&gt;Elenca i metodi da annotare (Game.move, Level.move) e la classe in-vivo da invocare (PacmanInvivoTestClass.invivoTestMethod)." vertex="1">
+          <mxGeometry height="81" width="400" x="40" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" parent="1" style="shape=note;size=14;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;fillColor=#ffffff;strokeColor=#666666;" value="&lt;b&gt;testingConfPacman.properties&lt;/b&gt;&lt;br&gt;Indica il JSON da leggere e il governance manager da usare." vertex="1">
+          <mxGeometry height="51" width="400" x="40" y="221" as="geometry" />
+        </mxCell>
+        <mxCell id="c18" parent="1" style="shape=note;size=14;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;fillColor=#ffffff;strokeColor=#666666;" value="&lt;b&gt;pom.xml - pacmanProfile&lt;/b&gt;&lt;br&gt;Esegue i due test _IT sulla JRE di CROCHET con gli agent CROCHET, groucho-lab e groucho-core. JPacman e&#39; una dipendenza di test (repository locale libs)." vertex="1">
+          <mxGeometry height="81" width="400" x="40" y="302" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" parent="1" style="shape=note;size=14;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;fillColor=#ffffff;strokeColor=#666666;" value="&lt;b&gt;demo-pacman-gui.sh&lt;/b&gt;&lt;br&gt;Stessa JRE e stessi agent del profilo: avvia PacmanGuiMain per giocare con l&#39;interfaccia." vertex="1">
+          <mxGeometry height="66" width="400" x="40" y="413" as="geometry" />
+        </mxCell>
+        <mxCell id="c20" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;swimlaneFillColor=#ffffff;" value="&amp;laquo;classe in-vivo&amp;raquo;&lt;br&gt;&lt;b&gt;PacmanInvivoTestClass&lt;/b&gt;" vertex="1">
+          <mxGeometry height="114" width="400" x="520" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="c21" parent="c20" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;rotatable=0;html=1;fontSize=11;" value="Punto d&#39;ingresso della sessione in-vivo, invocato da GROUCHO prima di una mossa annotata.&lt;br&gt;Tiene fermo il livello (moveLock), cattura lo stato del fantasma che si muove e lancia la suite sul livello vivo.&amp;nbsp;&amp;nbsp;" vertex="1">
+          <mxGeometry height="72" width="400" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c22" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;swimlaneFillColor=#ffffff;" value="&amp;laquo;suite in-vivo&amp;raquo;&lt;br&gt;&lt;b&gt;InVivoLiveGameSuite&lt;/b&gt;" vertex="1">
+          <mxGeometry height="129" width="400" x="1030" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="c23" parent="c22" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;rotatable=0;html=1;fontSize=11;" value="Verifica le regole del gioco sul livello vivo, senza fare mosse: nessuna unita&#39; su un muro, unita&#39; nella griglia e uniche, puntini conservati, prossima mossa dei fantasmi lecita, tunnel.&lt;br&gt;Stampa PASS / SKIP / FAIL per ogni test e conta gli esiti." vertex="1">
+          <mxGeometry height="87" width="400" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c24" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;swimlaneFillColor=#ffffff;" value="&amp;laquo;test JUnit&amp;raquo;&lt;br&gt;&lt;b&gt;PacmanGhostsInvivo_IT&lt;/b&gt;" vertex="1">
+          <mxGeometry height="99" width="400" x="520" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="c25" parent="c24" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;rotatable=0;html=1;fontSize=11;" value="Gioca 3 secondi senza interfaccia e verifica che le mosse dei fantasmi attivino sessioni, che lo stato venga catturato e che la suite non abbia FAIL." vertex="1">
+          <mxGeometry height="57" width="400" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c26" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;swimlaneFillColor=#ffffff;" value="&amp;laquo;test JUnit&amp;raquo;&lt;br&gt;&lt;b&gt;PacmanAnnotationTest_IT&lt;/b&gt;" vertex="1">
+          <mxGeometry height="84" width="400" x="520" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="c27" parent="c26" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;rotatable=0;html=1;fontSize=11;" value="Verifica che l&#39;agent abbia annotato Game.move e Level.move con i valori di model.json, e nessun altro metodo." vertex="1">
+          <mxGeometry height="42" width="400" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c28" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;swimlaneFillColor=#ffffff;" value="&amp;laquo;main&amp;raquo;&lt;br&gt;&lt;b&gt;PacmanGuiMain&lt;/b&gt;" vertex="1">
+          <mxGeometry height="99" width="400" x="960" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="c29" parent="c28" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;rotatable=0;html=1;fontSize=11;" value="Imposta la probabilita&#39; di attivazione della sessione e apre JPacman con l&#39;interfaccia grafica: si gioca con la tastiera mentre gli stati vengono catturati e testati." vertex="1">
+          <mxGeometry height="57" width="400" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c30" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;swimlaneFillColor=#ffffff;" value="&lt;b&gt;Launcher&lt;/b&gt;" vertex="1">
+          <mxGeometry height="70" width="330" x="1450" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="c31" parent="c30" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;rotatable=0;html=1;fontSize=11;" value="Crea partita e livello da board.txt; launch() apre la finestra Swing." vertex="1">
+          <mxGeometry height="42" width="330" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="c32" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;swimlaneFillColor=#ffffff;" value="&lt;i&gt;&lt;b&gt;Game&lt;/b&gt;&lt;/i&gt;" vertex="1">
+          <mxGeometry height="70" width="330" x="1450" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="c33" parent="c32" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;rotatable=0;html=1;fontSize=11;" value="La partita: start / stop e la mossa di Pac-Man.&lt;br&gt;move(player, direzione) e&#39; annotato." vertex="1">
+          <mxGeometry height="42" width="330" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="c34" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;swimlaneFillColor=#ffffff;" value="&lt;b&gt;Level&lt;/b&gt;" vertex="1">
+          <mxGeometry height="85" width="360" x="1850" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="c35" parent="c34" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;rotatable=0;html=1;fontSize=11;" value="Il livello: tavola, fantasmi e giocatore. move(unita&#39;, direzione) esegue ogni mossa sotto moveLock.&lt;br&gt;E&#39; annotato: qui si cattura lo stato." vertex="1">
+          <mxGeometry height="57" width="360" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="c36" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;swimlaneFillColor=#ffffff;" value="&amp;laquo;Runnable&amp;raquo;&lt;br&gt;&lt;b&gt;Level.NpcMoveTask&lt;/b&gt;" vertex="1">
+          <mxGeometry height="84" width="360" x="1850" y="330" as="geometry" />
+        </mxCell>
+        <mxCell id="c37" parent="c36" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;rotatable=0;html=1;fontSize=11;" value="Il thread di un fantasma: chiede la prossima mossa e chiama Level.move." vertex="1">
+          <mxGeometry height="42" width="360" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c38" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;swimlaneFillColor=#ffffff;" value="&lt;i&gt;&lt;b&gt;Ghost  (Blinky, Pinky, Inky, Clyde)&lt;/b&gt;&lt;/i&gt;" vertex="1">
+          <mxGeometry height="55" width="360" x="1850" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="c39" parent="c38" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;rotatable=0;html=1;fontSize=11;" value="Un fantasma: sceglie la prossima mossa." vertex="1">
+          <mxGeometry height="27" width="360" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="c40" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;swimlaneFillColor=#ffffff;" value="&lt;b&gt;Player&lt;/b&gt;" vertex="1">
+          <mxGeometry height="55" width="330" x="1450" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="c41" parent="c40" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;rotatable=0;html=1;fontSize=11;" value="Pac-Man: posizione e punteggio." vertex="1">
+          <mxGeometry height="27" width="330" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="c42" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;swimlaneFillColor=#ffffff;" value="&lt;b&gt;Board&lt;/b&gt;" vertex="1">
+          <mxGeometry height="55" width="330" x="1450" y="640" as="geometry" />
+        </mxCell>
+        <mxCell id="c43" parent="c42" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;rotatable=0;html=1;fontSize=11;" value="Griglia di caselle con le unita&#39; che le occupano." vertex="1">
+          <mxGeometry height="27" width="330" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="c44" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;swimlaneFillColor=#ffffff;" value="&amp;laquo;javaagent&amp;raquo;&lt;br&gt;&lt;b&gt;Agent groucho-lab&lt;/b&gt;" vertex="1">
+          <mxGeometry height="114" width="320" x="50" y="910" as="geometry" />
+        </mxCell>
+        <mxCell id="c45" parent="c44" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;rotatable=0;html=1;fontSize=11;" value="Premain, InvivoTestAnnotatorClassTransformer, InvivoTestAnnotatorMethodVisitor.&lt;br&gt;Quando una classe viene caricata, aggiunge @TestableInVivo ai metodi elencati nel JSON." vertex="1">
+          <mxGeometry height="72" width="320" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c46" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;swimlaneFillColor=#ffffff;" value="&amp;laquo;singleton&amp;raquo;&lt;br&gt;&lt;b&gt;InstrumentModelStore&lt;/b&gt;" vertex="1">
+          <mxGeometry height="99" width="290" x="400" y="910" as="geometry" />
+        </mxCell>
+        <mxCell id="c47" parent="c46" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;rotatable=0;html=1;fontSize=11;" value="Legge dal classpath il JSON indicato nella configurazione e risponde se un metodo va annotato." vertex="1">
+          <mxGeometry height="57" width="290" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c48" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;swimlaneFillColor=#ffffff;" value="&amp;laquo;annotation&amp;raquo;&lt;br&gt;&lt;b&gt;@TestableInVivo&lt;/b&gt;" vertex="1">
+          <mxGeometry height="99" width="260" x="780" y="910" as="geometry" />
+        </mxCell>
+        <mxCell id="c49" parent="c48" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;rotatable=0;html=1;fontSize=11;" value="Marca un metodo come testabile in-vivo e indica classe e metodo in-vivo da invocare." vertex="1">
+          <mxGeometry height="57" width="260" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c50" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;swimlaneFillColor=#ffffff;" value="&amp;laquo;javaagent&amp;raquo;&lt;br&gt;&lt;b&gt;Agent groucho-core&lt;/b&gt;" vertex="1">
+          <mxGeometry height="114" width="330" x="1070" y="910" as="geometry" />
+        </mxCell>
+        <mxCell id="c51" parent="c50" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;rotatable=0;html=1;fontSize=11;" value="CrochetMethodVisitor: in testa a ogni metodo annotato inietta la chiamata invokeCallback, che crea il Context e chiede una sessione al governance manager." vertex="1">
+          <mxGeometry height="72" width="330" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c52" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;swimlaneFillColor=#ffffff;" value="&lt;b&gt;Context&lt;/b&gt;" vertex="1">
+          <mxGeometry height="85" width="330" x="1070" y="1110" as="geometry" />
+        </mxCell>
+        <mxCell id="c53" parent="c52" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;rotatable=0;html=1;fontSize=11;" value="Cio&#39; che la sessione riceve: l&#39;oggetto strumentato (Level o Game) e gli argomenti del metodo (unita&#39; che si muove, direzione)." vertex="1">
+          <mxGeometry height="57" width="330" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="c54" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;swimlaneFillColor=#ffffff;" value="&amp;laquo;governance manager&amp;raquo;&lt;br&gt;&lt;b&gt;SimpleGovernanceManager&lt;/b&gt;" vertex="1">
+          <mxGeometry height="99" width="340" x="1430" y="910" as="geometry" />
+        </mxCell>
+        <mxCell id="c55" parent="c54" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;rotatable=0;html=1;fontSize=11;" value="Una sessione alla volta (lock globale). Se l&#39;attivazione e&#39; approvata: checkpoint, invocazione per reflection di invivoTestMethod, rollback." vertex="1">
+          <mxGeometry height="57" width="340" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c56" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;swimlaneFillColor=#ffffff;" value="&lt;b&gt;TestGovernanceManager_ActivationWithProbability&lt;/b&gt;" vertex="1">
+          <mxGeometry height="55" width="340" x="1430" y="1120" as="geometry" />
+        </mxCell>
+        <mxCell id="c57" parent="c56" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;rotatable=0;html=1;fontSize=11;" value="Approva l&#39;attivazione con probabilita&#39; p." vertex="1">
+          <mxGeometry height="27" width="340" y="28" as="geometry" />
+        </mxCell>
+        <mxCell id="c58" parent="1" style="swimlane;fontStyle=0;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=42;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=11;swimlaneFillColor=#ffffff;" value="&amp;laquo;javaagent + JRE strumentata&amp;raquo;&lt;br&gt;&lt;b&gt;CROCHET&lt;/b&gt;" vertex="1">
+          <mxGeometry height="84" width="410" x="1800" y="910" as="geometry" />
+        </mxCell>
+        <mxCell id="c59" parent="c58" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=8;spacingRight=6;spacingTop=2;whiteSpace=wrap;overflow=hidden;rotatable=0;html=1;fontSize=11;" value="Checkpoint e rollback dello stato degli oggetti: dopo la sessione la partita riprende dallo stato originale." vertex="1">
+          <mxGeometry height="42" width="410" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="c60" edge="1" parent="1" source="c44" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#2d6a2d;fontColor=#2d6a2d;" target="c46" value="quali metodi annotare?">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c61" edge="1" parent="1" source="c46" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#2d6a2d;fontColor=#2d6a2d;" target="c16" value="legge">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c62" edge="1" parent="1" source="c44" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#2d6a2d;fontColor=#2d6a2d;" target="c48" value="aggiunge a Game.move, Level.move">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c63" edge="1" parent="1" source="c50" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#8b2e2b;fontColor=#8b2e2b;" target="c48" value="riconosce">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c64" edge="1" parent="1" source="c50" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#8b2e2b;fontColor=#8b2e2b;" target="c34" value="inietta la callback in move()">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c65" edge="1" parent="1" source="c50" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#8b2e2b;fontColor=#8b2e2b;" target="c52" value="crea">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c66" edge="1" parent="1" source="c50" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#8b2e2b;fontColor=#8b2e2b;" target="c54" value="chiede una sessione">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c67" edge="1" parent="1" source="c56" style="endArrow=block;endFill=0;endSize=12;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#8b2e2b;fontColor=#8b2e2b;" target="c54" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c68" edge="1" parent="1" source="c54" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#8b2e2b;fontColor=#8b2e2b;" target="c58" value="checkpoint / rollback">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c69" edge="1" parent="1" source="c54" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#8b2e2b;fontColor=#8b2e2b;" target="c20" value="invivoTestMethod(Context)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c70" edge="1" parent="1" source="c20" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1f4e79;fontColor=#1f4e79;" target="c52" value="legge livello e unita&#39;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c71" edge="1" parent="1" source="c20" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1f4e79;fontColor=#1f4e79;horizontal=0;" target="c22" value="runOnMover / runAll">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c72" edge="1" parent="1" source="c20" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1f4e79;fontColor=#1f4e79;horizontal=0;" target="c34" value="moveLock, posizioni">
+          <mxGeometry relative="1" x="0.1318" y="-8" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="c73" edge="1" parent="1" source="c22" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1f4e79;fontColor=#1f4e79;" target="c34" value="legge lo stato vivo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c74" edge="1" parent="1" source="c22" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1f4e79;fontColor=#1f4e79;" target="c38" value="nextMove()">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c75" edge="1" parent="1" source="c24" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1f4e79;fontColor=#1f4e79;" target="c30" value="makeGame(), start()">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c76" edge="1" parent="1" source="c24" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1f4e79;fontColor=#1f4e79;" target="c56" value="p = 1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c77" edge="1" parent="1" source="c24" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1f4e79;fontColor=#1f4e79;" target="c20" value="stati catturati">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c78" edge="1" parent="1" source="c24" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1f4e79;fontColor=#1f4e79;" target="c22" value="esiti">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c79" edge="1" parent="1" source="c26" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1f4e79;fontColor=#1f4e79;" target="c48" value="legge per reflection">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c80" edge="1" parent="1" source="c28" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1f4e79;fontColor=#1f4e79;" target="c30" value="launch()">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c81" edge="1" parent="1" source="c28" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#1f4e79;fontColor=#1f4e79;" target="c56" value="probabilita&#39; p">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c82" edge="1" parent="1" source="c30" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#7f6000;fontColor=#7f6000;" target="c32" value="crea">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c83" edge="1" parent="1" source="c32" style="endArrow=open;endFill=0;endSize=10;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#7f6000;fontColor=#7f6000;" target="c34" value="move(Pac-Man)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c84" edge="1" parent="1" source="c36" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#7f6000;fontColor=#7f6000;" target="c34" value="move(fantasma)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c85" edge="1" parent="1" source="c34" style="startArrow=diamondThin;startFill=0;startSize=14;endArrow=open;endFill=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#7f6000;fontColor=#7f6000;" target="c38" value="4 fantasmi">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c86" edge="1" parent="1" source="c34" style="startArrow=diamondThin;startFill=0;startSize=14;endArrow=open;endFill=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#7f6000;fontColor=#7f6000;" target="c40" value="giocatore">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c87" edge="1" parent="1" source="c34" style="startArrow=diamondThin;startFill=1;startSize=14;endArrow=open;endFill=0;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#7f6000;fontColor=#7f6000;" target="c42" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c88" edge="1" parent="1" source="c36" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#7f6000;fontColor=#7f6000;" target="c38" value="nextMove()">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c89" edge="1" parent="1" source="c17" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#555555;fontColor=#555555;" target="c16" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c90" edge="1" parent="1" source="c17" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#555555;fontColor=#555555;" target="c56" value="manager">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c91" edge="1" parent="1" source="c16" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#555555;fontColor=#555555;" target="c20" value="classe in-vivo">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c92" edge="1" parent="1" source="c18" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#555555;fontColor=#555555;" target="c24" value="esegue">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c93" edge="1" parent="1" source="c18" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#555555;fontColor=#555555;" target="c26" value="esegue">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c94" edge="1" parent="1" source="c19" style="endArrow=open;endFill=0;endSize=10;dashed=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;edgeStyle=orthogonalEdgeStyle;rounded=1;strokeColor=#555555;fontColor=#555555;" target="c28" value="avvia">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c95" parent="1" style="text;html=1;fontSize=20;fontStyle=1;align=left;verticalAlign=middle;" value="Integrazione di JPacman in GROUCHO - diagramma delle classi concettuale" vertex="1">
+          <mxGeometry height="36" width="1500" x="20" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="c96" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;fontSize=11;fillColor=#ffffff;strokeColor=#999999;" value="&lt;b&gt;Legenda&lt;/b&gt;&lt;br&gt;blu: codice sviluppato &amp;nbsp; giallo: JPacman &amp;nbsp; verde: groucho-lab &amp;nbsp; rosso: groucho-core&lt;br&gt;freccia tratteggiata: interazione (etichetta = cosa fa); triangolo vuoto: generalizzazione;&lt;br&gt;rombo vuoto/pieno: aggregazione/composizione; corsivo: classe astratta" vertex="1">
+          <mxGeometry height="72" width="700" x="20" y="1270" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

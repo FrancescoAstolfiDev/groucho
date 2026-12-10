@@ -20,27 +20,31 @@ package it.cnr.iasi.saks.groucho.demoPacman;
 import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass;
 import static org.junit.platform.engine.discovery.DiscoverySelectors.selectMethod;
 
-import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.lang.reflect.Field;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardOpenOption;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
 import org.junit.platform.engine.DiscoverySelector;
+import org.junit.platform.engine.TestExecutionResult;
+import org.junit.platform.engine.TestSource;
+import org.junit.platform.engine.support.descriptor.MethodSource;
 import org.junit.platform.launcher.Launcher;
 import org.junit.platform.launcher.LauncherDiscoveryRequest;
+import org.junit.platform.launcher.TestExecutionListener;
+import org.junit.platform.launcher.TestIdentifier;
 import org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder;
 import org.junit.platform.launcher.core.LauncherFactory;
 import org.junit.platform.launcher.listeners.SummaryGeneratingListener;
 import org.junit.platform.launcher.listeners.TestExecutionSummary;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import it.cnr.iasi.saks.groucho.common.Context;
+import nl.tudelft.jpacman.board.Unit;
+import nl.tudelft.jpacman.invivo.InVivoLiveGameSuite;
+import nl.tudelft.jpacman.invivo.LevelGameSuite;
 import nl.tudelft.jpacman.level.Level;
 
 /**
@@ -48,7 +52,10 @@ import nl.tudelft.jpacman.level.Level;
  * Level.move(Unit, Direction), it runs the original tests of jpacman-framework (jar with classifier
  * "tests") AS THEY ARE, with the JUnit 5 engine: every test builds its own fixture (@BeforeEach,
  * mocks, new maps), exactly as with "mvn test" in jpacman-framework. No live object is given to the
- * tests: the session is only the moment of the game in which they run.
+ * original tests: the session is only the moment of the game in which they run. The exceptions are the
+ * in-vivo suites of jpacman-framework: while the tests run, the session gives LevelGameSuite the live
+ * level (setLiveLevel) and InVivoLiveGameSuite the live level and the moving unit (setLiveMover), and
+ * takes them back at the end.
  *
  * Not run: LauncherSmokeTest, StartupSystemTest and the Cucumber StartupTest, which open a second
  * game window (a new Launcher) while the live game is paused, and the classes in the package
@@ -66,13 +73,14 @@ import nl.tudelft.jpacman.level.Level;
  * a game that ended during the session, otherwise the next Game.stop() crashes the JVM (SIGSEGV in
  * Thread.isInterrupted).
  *
- * Every line printed by the sessions is also appended to the log file of the game (system property
- * "pacman.game.log", set by the pacmanGameProfile; default pacman-game.log in the working directory):
- * a header when the first session of the game starts, the outcome of every session and, when the
- * game window is closed, a summary of the whole game. The file is opened, written and closed at every
- * line: it is outside the heap, so the rollback of the session does not undo it, and no buffer of a
- * writer can be lost with the rollback. The games played one after the other are appended to the same
- * file.
+ * The sessions write through an SLF4J logger: a header when the first session of the game starts, the
+ * outcome of every session and, when the game window is closed, a summary of the whole game. On the
+ * classpath of the pacmanGameProfile SLF4J is bound to log4j 1.2 (slf4j-log4j12), configured by
+ * demoPacman/log4j-pacman-game.properties: every line goes to the console and is appended to the log
+ * file of the game (system property "pacman.game.log", set by the profile). The file appender flushes
+ * every line and is not reachable from the Level, so the rollback of the session neither undoes the
+ * lines already written nor loses a buffer. The games played one after the other are appended to the
+ * same file.
  */
 public class PacmanOriginalSuiteInvivoTestClass {
 
@@ -86,19 +94,7 @@ public class PacmanOriginalSuiteInvivoTestClass {
      * can no longer pause all the threads at the start of a session and the game hangs.
      */
     private static final String[] ORIGINAL_TESTS = {
-        "nl.tudelft.jpacman.board.BoardFactoryTest",
-        "nl.tudelft.jpacman.board.BoardTest",
-        "nl.tudelft.jpacman.board.OccupantTest",
-        "nl.tudelft.jpacman.board.SquareTest",
-        "nl.tudelft.jpacman.level.LevelTest#noStart",
-        "nl.tudelft.jpacman.level.LevelTest#stop",
-        "nl.tudelft.jpacman.level.LevelTest#startStop",
-        "nl.tudelft.jpacman.level.LevelTest#registerPlayer",
-        "nl.tudelft.jpacman.level.LevelTest#registerPlayerTwice",
-        "nl.tudelft.jpacman.level.LevelTest#registerSecondPlayer",
-        "nl.tudelft.jpacman.level.LevelTest#registerThirdPlayer",
-        "nl.tudelft.jpacman.npc.ghost.NavigationTest",
-        "nl.tudelft.jpacman.sprite.SpriteTest"
+        "nl.tudelft.jpacman.invivo.LevelGameSuite", "nl.tudelft.jpacman.invivo.InVivoLiveGameSuite",
     };
 
     /** Outcomes of all the sessions run so far in this JVM. */
@@ -106,18 +102,18 @@ public class PacmanOriginalSuiteInvivoTestClass {
     private static long failed;
     private static long sessions;
 
-    /** Log file of the game: lines are appended, the file is never truncated. */
-    private static final Path LOG_FILE = Paths.get(System.getProperty("pacman.game.log", "pacman-game.log"));
+    /** Logger of the sessions: see demoPacman/log4j-pacman-game.properties for where the lines go. */
+    private static final Logger LOGGER = LoggerFactory.getLogger(PacmanOriginalSuiteInvivoTestClass.class);
 
     static {
-        log("=== game started at " + now() + " ===");
+        LOGGER.info("=== game started at {} ===", now());
         // the window of JPacman closes with EXIT_ON_CLOSE (System.exit): the hook writes the summary
         Runtime.getRuntime().addShutdownHook(new Thread(new Runnable() {
             @Override
             public void run() {
                 synchronized (PacmanOriginalSuiteInvivoTestClass.class) {
-                    log("=== game ended at " + now() + ": sessions=" + sessions
-                            + " passed=" + passed + " failed=" + failed + " ===");
+                    LOGGER.info("=== game ended at {}: sessions={} passed={} failed={} ===",
+                            now(), sessions, passed, failed);
                 }
             }
         }, "pacman-game-log"));
@@ -132,10 +128,19 @@ public class PacmanOriginalSuiteInvivoTestClass {
             if (!level.isInProgress()) {
                 return true;
             }
-            log("[demoPacman] " + now() + " original tests during the move of "
-                    + c.getOtherReferencesInContext().get(0).getClass().getSimpleName()
-                    + " " + c.getOtherReferencesInContext().get(1));
-            runOriginalTests();
+            LOGGER.info("[demoPacman] {} original tests during the move of {} {}", now(),
+                    c.getOtherReferencesInContext().get(0).getClass().getSimpleName(),
+                    c.getOtherReferencesInContext().get(1));
+            // LevelGameSuite receives the live level, InVivoLiveGameSuite (disabled without a mover) also
+            // the moving unit, the others ignore them
+            LevelGameSuite.setLiveLevel(level);
+            InVivoLiveGameSuite.setLiveMover(level, (Unit) c.getOtherReferencesInContext().get(0));
+            try {
+                runOriginalTests();
+            } finally {
+                LevelGameSuite.setLiveLevel(null);
+                InVivoLiveGameSuite.setLiveMover(null, null);
+            }
         }
         return true;
     }
@@ -157,35 +162,24 @@ public class PacmanOriginalSuiteInvivoTestClass {
         // 5. discovery and execution, on this thread
         SummaryGeneratingListener listener = new SummaryGeneratingListener();
         Launcher launcher = LauncherFactory.create();
-        launcher.execute(request, listener);
+        launcher.execute(request, listener, new OutcomeLogger());
 
         // 6. the summary, as surefire prints it
         TestExecutionSummary summary = listener.getSummary();
         long succeeded = summary.getTestsSucceededCount();
-        long notPassed = summary.getTestsFailedCount() + summary.getTestsAbortedCount();
+        long notPassed = summary.getTestsFailedCount(); // an aborted test (failed assumption) is not a failure
         if (notPassed > 0) {
             StringWriter failures = new StringWriter();
             summary.printFailuresTo(new PrintWriter(failures, true));
-            log(failures.toString());
+            LOGGER.warn(failures.toString());
         }
         synchronized (PacmanOriginalSuiteInvivoTestClass.class) {
             sessions++;
             passed += succeeded;
             failed += notPassed;
-            log("[demoPacman] original tests: found=" + summary.getTestsFoundCount()
-                    + " passed=" + succeeded + " failed=" + notPassed
-                    + " (so far: passed=" + passed + " failed=" + failed + ")");
-        }
-    }
-
-    /** Prints the line on the console and appends it to the log file of the game. */
-    private static synchronized void log(String line) {
-        System.out.println(line);
-        try {
-            Files.write(LOG_FILE, (line + System.lineSeparator()).getBytes(StandardCharsets.UTF_8),
-                    StandardOpenOption.CREATE, StandardOpenOption.APPEND);
-        } catch (IOException e) {
-            System.out.println("[demoPacman] cannot write the log file " + LOG_FILE.toAbsolutePath() + ": " + e);
+            LOGGER.info("[demoPacman] original tests: found={} passed={} failed={} skipped={} (so far: passed={} failed={})",
+                    summary.getTestsFoundCount(), succeeded, notPassed,
+                    summary.getTestsAbortedCount() + summary.getTestsSkippedCount(), passed, failed);
         }
     }
 
@@ -201,6 +195,38 @@ public class PacmanOriginalSuiteInvivoTestClass {
             return field.get(level);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
+        }
+    }
+
+    /** Logs one line for each test: PASS, FAIL or SKIP (a failed assumption, or a disabled test or class). */
+    private static final class OutcomeLogger implements TestExecutionListener {
+
+        @Override
+        public void executionSkipped(TestIdentifier test, String reason) {
+            LOGGER.info("[demoPacman]   SKIP {} - {}", name(test), reason);
+        }
+
+        @Override
+        public void executionFinished(TestIdentifier test, TestExecutionResult result) {
+            boolean successful = result.getStatus() == TestExecutionResult.Status.SUCCESSFUL;
+            if (successful && test.isTest()) {
+                LOGGER.info("[demoPacman]   PASS {}", name(test));
+            } else if (!successful) { // also a container, for example a failed @BeforeAll
+                LOGGER.info("[demoPacman]   {} {} - {}",
+                        result.getStatus() == TestExecutionResult.Status.FAILED ? "FAIL" : "SKIP", name(test),
+                        result.getThrowable().map(Throwable::getMessage).orElse(""));
+            }
+        }
+
+        /** @return Class.method (display name), or only the display name if the source is not a method */
+        private static String name(TestIdentifier test) {
+            TestSource source = test.getSource().orElse(null);
+            if (source instanceof MethodSource) {
+                String className = ((MethodSource) source).getClassName();
+                return className.substring(className.lastIndexOf('.') + 1) + "."
+                        + ((MethodSource) source).getMethodName() + " (" + test.getDisplayName() + ")";
+            }
+            return test.getDisplayName();
         }
     }
 }

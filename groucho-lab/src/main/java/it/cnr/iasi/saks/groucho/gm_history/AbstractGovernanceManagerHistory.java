@@ -18,8 +18,10 @@
 package it.cnr.iasi.saks.groucho.gm_history;
 
 import it.cnr.iasi.saks.groucho.callback.SimpleGovernanceManager;
+import it.cnr.iasi.saks.groucho.common.ConfigurableStateCarver;
 import it.cnr.iasi.saks.groucho.common.Context;
 import it.cnr.iasi.saks.groucho.common.StateCarver;
+import it.cnr.iasi.saks.groucho.common.StateCarverOptions;
 import it.cnr.iasi.saks.groucho.config.PropertyUtil;
 import it.cnr.iasi.saks.groucho.lsh.exceptions.LSHException;
 import it.cnr.iasi.saks.groucho.lsh.rest_client.StateObserverRestClientFactory;
@@ -30,13 +32,44 @@ import it.cnr.iasi.saks.groucho.lsh.rest_client.StateObserverRestClientFactory;
  *
  * Subclasses choose how to represent the state and which client to use to
  * query the groucho-lsh-rest server.
+ *
+ * The state is carved by the original StateCarver, or by the ConfigurableStateCarver with
+ * {@value #STATE_CARVER_LABEL}=configurable: its options are the groucho.statecarver.* properties
+ * (see StateCarverOptions). Both are read when the manager is built, from the command line (-D) or from
+ * the groucho configuration file.
  */
 public abstract class AbstractGovernanceManagerHistory extends SimpleGovernanceManager {
 
+	/** Which state carver to use: "original" (StateCarver, the default) or "configurable" (ConfigurableStateCarver). */
+	public static final String STATE_CARVER_LABEL = "groucho.lab.governance.stateCarver";
+	public static final String STATE_CARVER_ORIGINAL = "original";
+	public static final String STATE_CARVER_CONFIGURABLE = "configurable";
+
+	/** States longer than this are abbreviated in the log lines. */
+	private static final int MAX_LOGGED_STATE_LENGTH = 300;
+
 	private String processedState = null;
+
+	/** Options of the ConfigurableStateCarver, null if the original StateCarver is used. */
+	private final StateCarverOptions carverOptions;
 
 	public AbstractGovernanceManagerHistory() {
 		super();
+		String carver = System.getProperty(STATE_CARVER_LABEL);
+		if ((carver == null) || carver.trim().isEmpty()) {
+			carver = PropertyUtil.getInstance().getProperty(STATE_CARVER_LABEL, STATE_CARVER_ORIGINAL);
+		}
+		carver = carver.trim();
+		if (STATE_CARVER_CONFIGURABLE.equalsIgnoreCase(carver)) {
+			this.carverOptions = StateCarverOptions.fromConfiguration();
+		} else if (STATE_CARVER_ORIGINAL.equalsIgnoreCase(carver)) {
+			this.carverOptions = null;
+		} else {
+			throw new IllegalArgumentException(STATE_CARVER_LABEL + ": unknown state carver \"" + carver
+					+ "\", expected " + STATE_CARVER_ORIGINAL + " or " + STATE_CARVER_CONFIGURABLE);
+		}
+		System.out.println(this.tag() + "state carver: "
+				+ (this.carverOptions == null ? "StateCarver" : "ConfigurableStateCarver (" + this.carverOptions + ")"));
 	}
 
 	@Override
@@ -59,13 +92,33 @@ public abstract class AbstractGovernanceManagerHistory extends SimpleGovernanceM
 	}
 
 	/**
-	 * Captures the state to evaluate. By default it runs the StateCarver on all the fields
-	 * of the instrumented object; subclasses may build a different state.
+	 * Captures the state to evaluate. By default it carves all the fields of the instrumented object,
+	 * with the state carver chosen by {@value #STATE_CARVER_LABEL}; subclasses may build a different state.
 	 *
 	 * @return the state, or null if this invocation must not be evaluated
 	 */
 	protected String carveState(Context context) throws ClassNotFoundException {
+		if (this.carverOptions != null) {
+			return new ConfigurableStateCarver(context, this.carverOptions).carveAllFields();
+		}
 		return new StateCarver(context).carveAllFields();
+	}
+
+	/** @return true if the state is carved by the ConfigurableStateCarver */
+	public boolean isConfigurableStateCarver() {
+		return this.carverOptions != null;
+	}
+
+	/**
+	 * @return the state for a log line: as it is if short, otherwise its beginning, its length and its hash
+	 *         (equal states have equal hashes, so repeated states can still be recognised in the log)
+	 */
+	protected static String describeState(String state) {
+		if ((state == null) || (state.length() <= MAX_LOGGED_STATE_LENGTH)) {
+			return state;
+		}
+		return state.substring(0, MAX_LOGGED_STATE_LENGTH) + "... (length=" + state.length() + ", hash="
+				+ String.format("%08x", state.hashCode()) + ")";
 	}
 
 	/**
@@ -74,7 +127,7 @@ public abstract class AbstractGovernanceManagerHistory extends SimpleGovernanceM
 	 */
 	protected boolean decideActivation(String carvedState, String processedState) throws LSHException {
 		boolean isUnknown = this.isStateUnknown(processedState);
-		System.out.println(this.tag() + "state: " + carvedState + " -> new: " + isUnknown);
+		System.out.println(this.tag() + "state: " + describeState(carvedState) + " -> new: " + isUnknown);
 		return isUnknown;
 	}
 
