@@ -21,9 +21,7 @@ Both run under the same three agents, in this order:
 | `demoPacman/model.json` | Model of `pacmanProfile`: methods to annotate (`Game.move`, `Level.move`) and the expected in-vivo test (`PacmanInvivoTestClass.invivoTestMethod`, carving depth 1, other threads not paused). The annotation test only checks these values: the class is not loaded. |
 | `demoPacman/testingConfPacman.properties` | Configuration of `pacmanProfile`, passed with `-Dgroucho.config.file.location`: path of `model.json` (read from the classpath), Governance Manager, packages the agents must not transform. |
 | `demoPacman/model-original-suite.json` | Model of `pacmanGameProfile`: annotates only `Level.move`, with in-vivo test `PacmanOriginalSuiteInvivoTestClass.invivoTestMethod` (carving depth 1, other threads not paused). |
-| `demoPacman/testingConfPacmanBasic.properties` | Default configuration of `pacmanGameProfile`: path of `model-original-suite.json`, `GovernanceManagerBasic` of `gm_history` (LSH), the `ConfigurableStateCarver` and its options, excluded packages (those of `testingConfPacmanOriginalSuite.properties` plus the LSH client). |
-| `demoPacman/testingConfPacmanQueuedByHistory.properties` | As the previous one, with `GovernanceManagerQueuedByHistory` of `gm_history` (queue of the requests, LSH or probability). |
-| `demoPacman/testingConfPacmanOriginalSuite.properties` | Configuration of `pacmanGameProfile` with `-Dpacman.game.gm=OriginalSuite`: activation with probability, no LSH server; excluded packages (those of `testingConfPacman.properties` plus Mockito/ByteBuddy, Objenesis, AssertJ, JUnit 5, opentest4j, apiguardian). |
+| `demoPacman/testingConfPacmanGame.properties` | Configuration of `pacmanGameProfile`, the only one: path of `model-original-suite.json`, the Governance Manager (all the available ones are listed, only one line `groucho.governance.manager.class` is left uncommented; the keys of `GovernanceManagerQueuedByHistory`), the `ConfigurableStateCarver` and its options, excluded packages (those of `testingConfPacman.properties`, plus the libraries of the original JPacman tests and the LSH client). |
 | `libs/nl/tudelft/jpacman/...` | JPacman 8.1.1 jar and its `tests` jar (the original tests), in the module-local Maven repository `data-local` (JPacman is not on Maven Central). |
 | `groucho-lab/pom.xml`, profile `pacmanProfile` | Runs `PacmanAnnotationTest_IT` with failsafe and the three agents; unit tests (surefire) are skipped. |
 | `groucho-lab/pom.xml`, profile `pacmanGameProfile` | Adds the JUnit 5 / AssertJ / `jpacman-framework:tests` dependencies and the source directory `src/pacmanGame/java`, then starts `nl.tudelft.jpacman.Launcher` on the CROCHET JRE with the three agents (exec-maven-plugin, phase `integration-test`). No tests are run by Maven. |
@@ -34,11 +32,10 @@ Java classes (package `it.cnr.iasi.saks.groucho.demoPacman`):
 |---|---|---|
 | `PacmanAnnotationTest_IT` | `src/test/java` | Annotation test run by `pacmanProfile`. |
 | `PacmanOriginalSuiteInvivoTestClass` | `src/pacmanGame/java` | In-vivo test of `pacmanGameProfile`: runs the original JPacman tests with the JUnit Platform Launcher. |
-| `PacmanAutoPlayer` | `src/pacmanGame/java` | Main class that plays without the keyboard: moves Pac-Man with a fixed seed, then closes the game (see "Playing without the keyboard"). |
-| `PacmanLevelStateCarverComparisonTest` | `src/test/java` (package `...groucho.statecarver`) | Unit test of the normal build: original `StateCarver` and `ConfigurableStateCarver` on levels with a different board or ghost. |
+| `StateCarverComparisonTest` | `src/test/java` (package `...groucho.lab.statecarver`) | Unit test of the normal build: for small dummy objects (a `DummyClass`, grids of cells) the state expected from the `ParametricStateCarver` (the original `StateCarver` with the same depth and the final fields) and from the `ConfigurableStateCarver` with every option. |
 
 There are no Governance Managers or state carvers specific to JPacman: the Governance Managers are those of
-`gm_history`, the state carver is the `ConfigurableStateCarver` of groucho-core, configured in the
+`gm_history`, the state carver is the `ConfigurableStateCarver` of groucho-lab (package `it.cnr.iasi.saks.groucho.lab.statecarver`), configured in the
 `.properties` file.
 
 `src/pacmanGame/java` is compiled only by `pacmanGameProfile` (build-helper-maven-plugin): with
@@ -79,7 +76,7 @@ JDK 8 (`localRepositoryPath` is relative: from another directory the jars end up
 
    ```bash
    mvn org.apache.maven.plugins:maven-install-plugin:2.5.2:install-file \
-     -Dfile=$JPACMAN/target/original-jpacman-framework-8.1.1.jar \
+     -Dfile=$HOME/tesi/jpacman-framework/target/original-jpacman-framework-8.1.1.jar \
      -DgroupId=nl.tudelft.jpacman -DartifactId=jpacman-framework -Dversion=8.1.1 \
      -Dpackaging=jar -DgeneratePom=true \
      -DlocalRepositoryPath=groucho-lab/src/test/resources/libs -DcreateChecksum=true
@@ -89,7 +86,7 @@ JDK 8 (`localRepositoryPath` is relative: from another directory the jars end up
 
    ```bash
    mvn org.apache.maven.plugins:maven-install-plugin:2.5.2:install-file \
-     -Dfile=$JPACMAN/target/jpacman-framework-8.1.1-tests.jar \
+     -Dfile=$HOME/tesi/jpacman-framework/target/jpacman-framework-8.1.1-tests.jar \
      -DgroupId=nl.tudelft.jpacman -DartifactId=jpacman-framework -Dversion=8.1.1 \
      -Dclassifier=tests -Dpackaging=jar -DgeneratePom=false \
      -DlocalRepositoryPath=groucho-lab/src/test/resources/libs -DcreateChecksum=true
@@ -163,10 +160,10 @@ mvn -PpacmanGameProfile verify -pl groucho-lab
 It does not need `pacmanProfile` to be run first. Maven compiles the test classes and
 `src/pacmanGame/java`, packages groucho-lab, and in the `integration-test` phase starts
 `nl.tudelft.jpacman.Launcher` (the main class of jpacman-framework) with the three agents and
-`-Dgroucho.config.file.location=.../demoPacman/testingConfPacmanBasic.properties`.
+`-Dgroucho.config.file.location=.../demoPacman/testingConfPacmanGame.properties`.
 
-**Start the LSH server first** (see "The LSH server" below): without it the Governance Manager prints
-`server error` at every move and activates no session.
+**Start the LSH server first** (see "The LSH server" below) when the Governance Manager is one of
+`gm_history`: without it the manager prints `server error` at every move and activates no session.
 
 The JPacman window opens (a graphical display is needed; on WSL use WSLg or an X server). Press
 **Start** and play with the arrow keys. Maven waits until the window is closed, then ends with
@@ -175,11 +172,12 @@ The JPacman window opens (a graphical display is needed; on WSL use WSLg or an X
 ### What happens during the game
 
 1. Every move of Pac-Man or of a ghost goes through the annotated `Level.move`.
-2. The Governance Manager (`GovernanceManagerBasic` of `gm_history`, set in
-   `testingConfPacmanBasic.properties`) carves the state of the `Level` (the in-vivo object) with the
-   `ConfigurableStateCarver` and asks the LSH server whether it is new: only a new state activates the
-   in-vivo session, and is then marked as known. With `-Dpacman.game.gm=OriginalSuite` the session is
-   activated with probability `p` instead.
+2. The Governance Manager (the `groucho.governance.manager.class` line left uncommented in
+   `testingConfPacmanGame.properties`; for a manager of `gm_history`, such as `GovernanceManagerBasic`)
+   carves the state of the `Level` (the in-vivo object) with the `ConfigurableStateCarver` and asks the
+   LSH server whether it is new: only a new state activates the in-vivo session, and is then marked as
+   known. `SimpleGovernanceManager` always activates it, `TestGovernanceManager_ActivationWithProbability`
+   with probability `p`, without the server.
 3. CROCHET takes a checkpoint and GROUCHO calls `PacmanOriginalSuiteInvivoTestClass.invivoTestMethod`,
    which holds the move lock of the level, so the game stays still while it runs, and, if the game is
    still in progress, runs the original tests of jpacman-framework 8.1.1 **as they are**, with the
@@ -213,7 +211,7 @@ second game window. The list is `ORIGINAL_TESTS` in `PacmanOriginalSuiteInvivoTe
 ### Log of the games
 
 The lines above are printed on the console and also **appended** to
-`groucho-lab/target/pacman-game-<GM>.log`. Every game adds its own block from `game started` to
+`groucho-lab/target/pacman-game.log` (path set by `pacman.game.log` in `pacmanGameProfile`). Every game adds its own block from `game started` to
 `game ended`, so the file collects all the games played. The file is written outside the heap, one
 line at a time, so the rollback of the sessions does not undo it. Only the lines of the demo are
 there: the agents' output stays on the console.
@@ -224,7 +222,7 @@ there: the agents' output stays on the console.
 
 ### The state of the Level
 
-The state sent to the LSH server is the `Level` carved by the `ConfigurableStateCarver` of groucho-core
+The state sent to the LSH server is the `Level` carved by the `ConfigurableStateCarver` of groucho-lab
 (`groucho.lab.governance.stateCarver=configurable`). The original `StateCarver` skips the final fields,
 and in JPacman everything that describes a level is final (`board`, `npcs`, `players`, the squares and
 their occupants): with it every `Level` gives `{inProgress-->true%startSquareIndex-->0}`, and the LSH server
@@ -234,20 +232,21 @@ The options are the `groucho.statecarver.*` lines of the `.properties` file:
 
 | Option | Why for JPacman |
 |---|---|
-| `depth=3` | Level, Board, squares, what is on each square. It replaces the depth of the Context: the callback of groucho-core always uses 1, whatever the `carvingDepth` of the JSON. |
+| `depth=4` | Level, Board, the inner array of the `Square[][]`, squares, what is on each square: an inner array uses one level, as an object. It replaces the depth of the Context: the callback of groucho-core always uses 1, whatever the `carvingDepth` of the JSON. |
 | `processFinalFields`, `processSuperclassFields` | `board`, `npcs`, `players` are final; the square of a unit is in its superclass `Unit`. |
 | `writeClassNames`, `expandNestedArrays` | The board is a `Square[][]` of `Wall` and `Ground`, with `Pellet`, ghosts and `Player` on them. |
-| `collectionsByContent`, `detectCycles`, `scalarsByValue` | Lists and maps by their elements, sorted when unordered, so that the same level always gives the same state. |
-| `skipEmptyContainers` | About 310 of the 483 squares of the default board have no occupant (walls, corridors, eaten pellets): their empty `occupants` list is not written. |
+| `collectionsByContent` | Lists and maps by their elements, sorted when unordered: without it the nodes of the hash maps show identity hash codes, and the same level gives a different state at every run. |
+| `detectCycles` | `Level` → `observers` → `SinglePlayerGame` → `level` is written as `@cycle:Level` instead of a second copy of the level. |
+| `skipEmptyContainers` | 300 of the 483 squares of the default board (walls, empty corridors) have no occupant at the start of the game, and more once the pellets are eaten: their empty `occupants` list is not written. |
 | `skipStaticFields`, `skipInstrumentationFields` | Constants and the `$$crij...` fields of CROCHET are not state of the game. |
-| `excludedPackages`, `excludedFields` | Executors of the ghosts, sprites, images; `Square.neighbours`, which repeats the board (95,000 characters instead of 24,000 on the default board). |
+| `excludedPackages`, `excludedFields` | Executors of the ghosts, sprites, images: they change with time (e.g. `lastUpdate` of the animations), not with the game, so without them the same level gives different states; `Square.neighbours`, which repeats the board (about 93,000 characters instead of 18,500 on the default board). |
 
 The log lines of the Governance Manager show the beginning of the state, its length and a hash: equal
-hashes are equal states. To see the full state of a level carved by the two state carvers:
+hashes are equal states. To compare the two state carvers on small dummy objects:
 
 ```bash
-mvn test -pl groucho-lab -Dtest=PacmanLevelStateCarverComparisonTest -DfailIfNoTests=false
-# report in groucho-lab/target/state-carver-comparison/pacman-levels.txt
+mvn test -pl groucho-lab -Dtest=StateCarverComparisonTest -DfailIfNoTests=false
+# every case prints the state of the two state carvers; the oracles are in the test
 ```
 
 ### The LSH server
@@ -260,22 +259,14 @@ mvn test -pl groucho-lab -Dtest=PacmanLevelStateCarverComparisonTest -DfailIfNoT
    ./groucho-lsh-rest/lsh-rest-server.sh          # the next times
    ```
 
-2. In a second terminal, from the repository root, start the game with one of the two:
+2. In a second terminal, from the repository root, start the game. It uses
+   `testingConfPacmanGame.properties`, with the Governance Manager left uncommented there
+   (`GovernanceManagerQueuedByHistory` queues the moves that arrive during a session, the others drop
+   them), and appends to `groucho-lab/target/pacman-game.log`:
 
    ```bash
-   # Basic (the default): no queue, the moves that arrive during a session are dropped
    mvn -PpacmanGameProfile verify -pl groucho-lab
-
-   # QueuedByHistory: the moves that arrive during a session are queued (size 10) and served later;
-   # the threads do not wait in the queue (queue.wait=false: with true the game hangs)
-   mvn -PpacmanGameProfile verify -pl groucho-lab -Dpacman.game.gm=QueuedByHistory
    ```
-
-| `pacman.game.gm` | Configuration | Log (in `groucho-lab/target`) | LSH server |
-|---|---|---|---|
-| `Basic` (default) | `testingConfPacmanBasic.properties` | `pacman-game-Basic.log` | required |
-| `OriginalSuite` | `testingConfPacmanOriginalSuite.properties` | `pacman-game-OriginalSuite.log` | not used |
-| `QueuedByHistory` | `testingConfPacmanQueuedByHistory.properties` | `pacman-game-QueuedByHistory.log` | required, unless `groucho.lab.governance.activation.probability` is set |
 
 The server keeps the known states in `bucket.data` and `count.data`, also after a restart: in a second
 game the states already seen activate no session. To start from an empty history (this **deletes**
@@ -285,34 +276,6 @@ the known states), with the server running:
 curl -X PUT http://localhost:8080/groucho-state-observer/reset
 ```
 
-### Playing without the keyboard
-
-`PacmanAutoPlayer` starts the game and moves Pac-Man in random directions drawn from a seed, then closes
-the JVM: the same seed gives the same moves of Pac-Man (the ghosts still move on their own). The
-system properties go in `pacman.game.jvmDebug`, the free argument of the game JVM:
-
-```bash
-mvn -PpacmanGameProfile verify -pl groucho-lab \
-  -Dpacman.game.mainClass=it.cnr.iasi.saks.groucho.demoPacman.PacmanAutoPlayer \
-  "-Dpacman.game.jvmDebug=-Dpacman.autoplay.moves=200"
-```
-
-Only one property can be passed this way; the others keep their default (seed 42, 200 moves, one move
-every 150 ms).
-
-### Changing the activation probability
-
-`p` is the static field `probability` of
-`TestGovernanceManager_ActivationWithProbability` in groucho-core (`0.5` by default). To change it,
-edit that value and reinstall groucho-core:
-
-```bash
-mvn -q install -pl groucho-core -DskipTests
-```
-
-This is the probability of `-Dpacman.game.gm=OriginalSuite`. To use another Governance Manager, change
-`groucho.governance.manager.class` in the `.properties` file of the chosen `pacman.game.gm`.
-
 ### Debugging the game
 
 The game JVM is started by exec-maven-plugin, so `mvnDebug` does not help (it debugs Maven). Replace
@@ -320,6 +283,11 @@ the property `pacman.game.jvmDebug` (by default a harmless `-Dpacman.game.debug=
 agent:
 
 ```bash
+# first terminal, from the repository root: the LSH server (without it no session is activated)
+./groucho-lsh-rest/lsh-rest-server.sh
+
+# second terminal, from the repository root: the game with testingConfPacmanGame.properties
+# (the configuration of pacmanGameProfile) and the debugger
 mvn -PpacmanGameProfile verify -pl groucho-lab \
   -Dpacman.game.jvmDebug=-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=5005
 ```
@@ -334,8 +302,8 @@ Where to stop, to see when a move gets a session:
 | Breakpoint | What it shows |
 |---|---|
 | `AbstractGovernanceManager.java:91` (groucho-core), `if (gotLock)`, right after `INVIVO_SESSION_LOCK.tryLock()` | Every annotated `Level.move`. If `gotLock` is `false`, a session is already running and this move is skipped without printing anything. |
-| `AbstractGovernanceManager.java:95`, `checkActivation(context)` | The lock was free: here the Governance Manager draws with probability `p`. |
-| `AbstractGovernanceManager.java:121`, `... skipped` | The draw failed. |
+| `AbstractGovernanceManager.java:95`, `checkActivation(context)` | The lock was free: here `GovernanceManagerBasic` carves the state of the `Level` and asks the LSH server whether it is new. |
+| `AbstractGovernanceManager.java:121`, `... skipped` | The state was already known: no session. |
 | `PacmanOriginalSuiteInvivoTestClass.java:131` | The session is active: `c.getOtherReferencesInContext()` holds the unit and the direction of the move. |
 
 - To look only at Pac-Man's moves, add the condition

@@ -656,12 +656,11 @@
 		     nl.tudelft.jpacman.Launcher, opens the game window and waits until it is closed.
 		     Run it from the repository root:
 		       mvn -PpacmanGameProfile verify -pl groucho-lab
-		     By default the in-vivo session is activated by GovernanceManagerBasic (gm_history) when the LSH server
-		     considers the state of the Level new: the groucho-lsh-rest server must be running
-		     (groucho-lsh-rest/lsh-rest-server.sh). The state is carved by the ConfigurableStateCarver, configured in
-		     demoPacman/testingConfPacmanBasic.properties.
-		     With -Dpacman.game.gm=OriginalSuite the session is activated with the probability p of
-		     TestGovernanceManager_ActivationWithProbability (groucho-core, field "probability", 0.5) and no server is needed. -->
+		     The configuration is demoPacman/testingConfPacmanGame.properties: the Governance Manager is the only
+		     groucho.governance.manager.class line left uncommented there. The managers of gm_history activate the
+		     in-vivo session when the LSH server considers the state of the Level new: the groucho-lsh-rest server must
+		     be running (groucho-lsh-rest/lsh-rest-server.sh). The state is carved by the ConfigurableStateCarver,
+		     configured in the same file. -->
 		<profile>
 			<id>pacmanGameProfile</id>
 			<activation>
@@ -670,12 +669,10 @@
 			<properties>
 				<!-- no unit or integration tests: this profile only plays the game -->
 				<skipTests>true</skipTests>
-				<pacman.game.mainClass>nl.tudelft.jpacman.Launcher</pacman.game.mainClass>
-				<!-- Basic (LSH, the default), QueuedByHistory or OriginalSuite (probability): which testingConfPacman*.properties to use -->
-				<pacman.game.gm>Basic</pacman.game.gm>
-				<pacman.game.config>${basedir}/src/test/resources/demoPacman/testingConfPacman${pacman.game.gm}.properties</pacman.game.config>
-				<!-- log of the games: every game is appended to the file of its GM (override with -Dpacman.game.log=...) -->
-				<pacman.game.log>${project.build.directory}/pacman-game-${pacman.game.gm}.log</pacman.game.log>
+				<!-- configuration of GROUCHO for the game: Governance Manager and options of the state carver -->
+				<pacman.game.config>${basedir}/src/test/resources/demoPacman/testingConfPacmanGame.properties</pacman.game.config>
+				<!-- log of the games: every game is appended to this file (override with -Dpacman.game.log=...) -->
+				<pacman.game.log>${project.build.directory}/pacman-game.log</pacman.game.log>
 				<!-- extra argument of the game JVM, harmless by default. To debug the game, replace it from the command line:
 				     -Dpacman.game.jvmDebug=-agentlib:jdwp=transport=dt_socket,server=y,suspend=y,address=5005
 				     (the JVM waits on port 5005 until a debugger attaches). mvnDebug is of no use here: it
@@ -772,7 +769,7 @@
 										<argument>${pacman.game.jvmDebug}</argument>
 										<argument>-classpath</argument>
 										<classpath />
-										<argument>${pacman.game.mainClass}</argument>
+										<argument>nl.tudelft.jpacman.Launcher</argument>
 									</arguments>
 								</configuration>
 							</execution>

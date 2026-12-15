@@ -15,12 +15,13 @@
  * along with GROUCHO.  If not, see <https://www.gnu.org/licenses/>
  *
  */
-package it.cnr.iasi.saks.groucho.common;
+package it.cnr.iasi.saks.groucho.lab.statecarver;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import it.cnr.iasi.saks.groucho.common.StateCarver;
 import it.cnr.iasi.saks.groucho.config.PropertyUtil;
 
 /**
@@ -43,18 +44,23 @@ public class StateCarverOptions {
 	public static final String PROCESS_FINAL_FIELDS_LABEL = PREFIX + "processFinalFields";
 	/** Leaves out the static fields: the StateCarver keeps the non-final ones. */
 	public static final String SKIP_STATIC_FIELDS_LABEL = PREFIX + "skipStaticFields";
-	/** Also the fields declared in the superclasses: the StateCarver reads only the class of the object. */
+	/**
+	 * Also the fields declared in the superclasses: the StateCarver reads only the class of the object. They are
+	 * fields of the same object, read with the same carving depth as its own fields.
+	 */
 	public static final String PROCESS_SUPERCLASS_FIELDS_LABEL = PREFIX + "processSuperclassFields";
 	/** Leaves out the fields added by the instrumentation: synthetic fields, and fields whose name starts with "$$" (CROCHET). */
 	public static final String SKIP_INSTRUMENTATION_FIELDS_LABEL = PREFIX + "skipInstrumentationFields";
 	/** Writes the class of every object before its fields: Wall{...}, Ground{...}. */
 	public static final String WRITE_CLASS_NAMES_LABEL = PREFIX + "writeClassNames";
-	/** Expands the elements of nested arrays (e.g. Square[][]): the StateCarver writes every inner array as {}. */
+	/**
+	 * Expands the elements of nested arrays (e.g. Square[][]): the StateCarver writes every inner array as {}. Every
+	 * inner array still uses one level of the carving depth, as that {}: the elements of a Square[][] field are read
+	 * two levels below the object that holds it.
+	 */
 	public static final String EXPAND_NESTED_ARRAYS_LABEL = PREFIX + "expandNestedArrays";
 	/** Writes the elements of a Collection or Map, instead of its internal fields (elementData, table, ...). */
 	public static final String COLLECTIONS_BY_CONTENT_LABEL = PREFIX + "collectionsByContent";
-	/** Writes Boolean, Character and enum objects by value: the StateCarver writes their (final) fields. */
-	public static final String SCALARS_BY_VALUE_LABEL = PREFIX + "scalarsByValue";
 	/**
 	 * Leaves out the empty containers: an empty array, and with collectionsByContent an empty Collection or Map.
 	 * A field holding one is not written, an element is left out, a map entry keeps only its key. Only the size
@@ -81,7 +87,6 @@ public class StateCarverOptions {
 	private boolean writeClassNames = false;
 	private boolean expandNestedArrays = false;
 	private boolean collectionsByContent = false;
-	private boolean scalarsByValue = false;
 	private boolean skipEmptyContainers = false;
 	private boolean detectCycles = false;
 	private List<String> excludedPackages = new ArrayList<String>();
@@ -97,7 +102,7 @@ public class StateCarverOptions {
 	public static StateCarverOptions all() {
 		return new StateCarverOptions().processFinalFields(true).skipStaticFields(true).processSuperclassFields(true)
 				.skipInstrumentationFields(true).writeClassNames(true).expandNestedArrays(true)
-				.collectionsByContent(true).scalarsByValue(true).skipEmptyContainers(true).detectCycles(true);
+				.collectionsByContent(true).skipEmptyContainers(true).detectCycles(true);
 	}
 
 	/** @return the options of the configuration; the missing ones are disabled */
@@ -110,7 +115,6 @@ public class StateCarverOptions {
 		options.writeClassNames = readFlag(WRITE_CLASS_NAMES_LABEL);
 		options.expandNestedArrays = readFlag(EXPAND_NESTED_ARRAYS_LABEL);
 		options.collectionsByContent = readFlag(COLLECTIONS_BY_CONTENT_LABEL);
-		options.scalarsByValue = readFlag(SCALARS_BY_VALUE_LABEL);
 		options.skipEmptyContainers = readFlag(SKIP_EMPTY_CONTAINERS_LABEL);
 		options.detectCycles = readFlag(DETECT_CYCLES_LABEL);
 		addAll(options.excludedPackages, read(EXCLUDED_PACKAGES_LABEL));
@@ -177,11 +181,6 @@ public class StateCarverOptions {
 
 	public StateCarverOptions collectionsByContent(boolean value) {
 		this.collectionsByContent = value;
-		return this;
-	}
-
-	public StateCarverOptions scalarsByValue(boolean value) {
-		this.scalarsByValue = value;
 		return this;
 	}
 
@@ -252,10 +251,6 @@ public class StateCarverOptions {
 		return this.collectionsByContent;
 	}
 
-	public boolean isScalarsByValue() {
-		return this.scalarsByValue;
-	}
-
 	public boolean isSkipEmptyContainers() {
 		return this.skipEmptyContainers;
 	}
@@ -283,7 +278,6 @@ public class StateCarverOptions {
 		append(s, this.writeClassNames, "writeClassNames");
 		append(s, this.expandNestedArrays, "expandNestedArrays");
 		append(s, this.collectionsByContent, "collectionsByContent");
-		append(s, this.scalarsByValue, "scalarsByValue");
 		append(s, this.skipEmptyContainers, "skipEmptyContainers");
 		append(s, this.detectCycles, "detectCycles");
 		append(s, !this.excludedPackages.isEmpty(), "excludedPackages=" + this.excludedPackages);

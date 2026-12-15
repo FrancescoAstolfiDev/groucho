@@ -1,5 +1,6 @@
 target/
 .idea/
+documentation/
 *.iml
 bucket.data
 count.data
@@ -11,3 +12,6 @@ ${project.build.directory}/
 *:Zone.Identifier
 # kit di governance originale: la sua suite si esegue da fuori, non va nel progetto
 agent-governance/
+
+# file di lock di Microsoft Office (documento aperto)
+~$*

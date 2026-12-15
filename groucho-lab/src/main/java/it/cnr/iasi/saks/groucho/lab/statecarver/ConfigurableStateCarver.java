@@ -15,7 +15,10 @@
  * along with GROUCHO.  If not, see <https://www.gnu.org/licenses/>
  *
  */
-package it.cnr.iasi.saks.groucho.common;
+package it.cnr.iasi.saks.groucho.lab.statecarver;
+
+import it.cnr.iasi.saks.groucho.common.Context;
+import it.cnr.iasi.saks.groucho.common.StateCarver;
 
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
@@ -36,7 +39,8 @@ import java.util.SortedSet;
 
 /**
  * State carver with configurable rules ({@link StateCarverOptions}), written next to the original
- * {@link StateCarver} so that the two can be compared on the same object ({@link StateCarverComparison}).
+ * {@link StateCarver} so that it can be compared with the {@link ParametricStateCarver} on the same object
+ * ({@link StateCarverComparison}).
  *
  * It walks the fields of the instrumented object of the Context, up to its maximum carving depth, and writes
  * them with the same tokens of the StateCarver. With every option disabled the result is the same string
@@ -50,6 +54,8 @@ import java.util.SortedSet;
  * <li>writeClassNames: the class before the object, Wall{...}, and before a Collection or Map, ArrayList[...];
  * an object at the carving depth limit is written as its class name alone;</li>
  * <li>collectionsByContent: a Map as [key=value&ccedil;key=value];</li>
+ * <li>expandNestedArrays: an inner array as [element&ccedil;element]; it uses one level of the carving depth, as
+ * the object {} that the StateCarver writes in its place;</li>
  * <li>detectCycles: {@value #TOKEN_CYCLE}ClassName for an object already on the path from the root.</li>
  * </ul>
  */
@@ -132,7 +138,7 @@ public class ConfigurableStateCarver {
 	 * At depth 0 it is the empty string (the class name with writeClassNames).
 	 */
 	private String carveObject(Object object, int depth) {
-		if (this.isScalar(object)) {
+		if (isScalar(object)) {
 			return String.valueOf(object);
 		}
 		if (depth <= 0) {
@@ -195,7 +201,12 @@ public class ConfigurableStateCarver {
 			return this.excludedValue(value);
 		}
 		if (this.options.isExpandNestedArrays() && value.getClass().isArray()) {
-			return this.isSkippedAsEmpty(value) ? null : this.carveArray(value, depth);
+			if (this.isSkippedAsEmpty(value)) {
+				return null;
+			}
+			// held by a field, the array takes the place of the field, as in the StateCarver; held by an array or a
+			// container it takes the place of an element object, which the StateCarver carves (as {}) at depth - 1
+			return isField ? this.carveArray(value, depth) : this.carveNestedArray(value, depth - 1);
 		}
 		if (this.isCarvedAsContainer(value)) {
 			return this.isSkippedAsEmpty(value) ? null : this.carveContainer(value, depth);
@@ -230,6 +241,19 @@ public class ConfigurableStateCarver {
 	}
 
 	// ---------------------------------------------------------------- arrays and containers
+
+	/**
+	 * An array element of an array or container (expandNestedArrays), carved at the depth of an element object:
+	 * every level of nesting uses one level of the carving depth, so the maximum carving depth is kept and an
+	 * array that contains itself stops. At depth 0 it is written as an object would be: the empty string (the
+	 * class name, e.g. Square[], with writeClassNames).
+	 */
+	private String carveNestedArray(Object array, int depth) {
+		if (depth <= 0) {
+			return this.options.isWriteClassNames() ? className(array) : "";
+		}
+		return this.carveArray(array, depth);
+	}
 
 	/** Same role as StateCarver.processArrays: the elements are carved at depth - 1, the null ones are left out. */
 	private String carveArray(Object array, int depth) {
@@ -352,13 +376,9 @@ public class ConfigurableStateCarver {
 
 	// ---------------------------------------------------------------- types
 
-	/** Written by value: String and Number as in the StateCarver, plus Boolean, Character and enums with scalarsByValue. */
-	private boolean isScalar(Object object) {
-		if ((object instanceof String) || (object instanceof Number)) {
-			return true;
-		}
-		return this.options.isScalarsByValue()
-				&& ((object instanceof Boolean) || (object instanceof Character) || (object instanceof Enum));
+	/** Written by value, as in the StateCarver: String and Number. */
+	private static boolean isScalar(Object object) {
+		return (object instanceof String) || (object instanceof Number);
 	}
 
 	/** As in the StateCarver: neither primitive, nor enum, nor array. */

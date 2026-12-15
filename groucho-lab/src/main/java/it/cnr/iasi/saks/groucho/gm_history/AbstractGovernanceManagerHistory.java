@@ -18,10 +18,11 @@
 package it.cnr.iasi.saks.groucho.gm_history;
 
 import it.cnr.iasi.saks.groucho.callback.SimpleGovernanceManager;
-import it.cnr.iasi.saks.groucho.common.ConfigurableStateCarver;
+import it.cnr.iasi.saks.groucho.lab.statecarver.ConfigurableStateCarver;
+import it.cnr.iasi.saks.groucho.lab.statecarver.ParametricStateCarver;
 import it.cnr.iasi.saks.groucho.common.Context;
 import it.cnr.iasi.saks.groucho.common.StateCarver;
-import it.cnr.iasi.saks.groucho.common.StateCarverOptions;
+import it.cnr.iasi.saks.groucho.lab.statecarver.StateCarverOptions;
 import it.cnr.iasi.saks.groucho.config.PropertyUtil;
 import it.cnr.iasi.saks.groucho.lsh.exceptions.LSHException;
 import it.cnr.iasi.saks.groucho.lsh.rest_client.StateObserverRestClientFactory;
@@ -33,24 +34,33 @@ import it.cnr.iasi.saks.groucho.lsh.rest_client.StateObserverRestClientFactory;
  * Subclasses choose how to represent the state and which client to use to
  * query the groucho-lsh-rest server.
  *
- * The state is carved by the original StateCarver, or by the ConfigurableStateCarver with
- * {@value #STATE_CARVER_LABEL}=configurable: its options are the groucho.statecarver.* properties
- * (see StateCarverOptions). Both are read when the manager is built, from the command line (-D) or from
- * the groucho configuration file.
+ * The state is carved by the original StateCarver, by the ConfigurableStateCarver with
+ * {@value #STATE_CARVER_LABEL}=configurable (its options are the groucho.statecarver.* properties, see
+ * StateCarverOptions), or by the ParametricStateCarver with {@value #STATE_CARVER_LABEL}=parametric (the
+ * algorithm of the StateCarver with groucho.statecarver.depth and groucho.statecarver.processFinalFields).
+ * The choice and the options are read when the manager is built, from the command line (-D) or from the
+ * groucho configuration file.
  */
 public abstract class AbstractGovernanceManagerHistory extends SimpleGovernanceManager {
 
-	/** Which state carver to use: "original" (StateCarver, the default) or "configurable" (ConfigurableStateCarver). */
+	/**
+	 * Which state carver to use: "original" (StateCarver, the default), "configurable" (ConfigurableStateCarver)
+	 * or "parametric" (ParametricStateCarver).
+	 */
 	public static final String STATE_CARVER_LABEL = "groucho.lab.governance.stateCarver";
 	public static final String STATE_CARVER_ORIGINAL = "original";
 	public static final String STATE_CARVER_CONFIGURABLE = "configurable";
+	public static final String STATE_CARVER_PARAMETRIC = "parametric";
 
 	/** States longer than this are abbreviated in the log lines. */
 	private static final int MAX_LOGGED_STATE_LENGTH = 300;
 
 	private String processedState = null;
 
-	/** Options of the ConfigurableStateCarver, null if the original StateCarver is used. */
+	/** The state carver chosen: one of the STATE_CARVER_* values. */
+	private final String stateCarver;
+
+	/** Options of the ConfigurableStateCarver, null if another state carver is used. */
 	private final StateCarverOptions carverOptions;
 
 	public AbstractGovernanceManagerHistory() {
@@ -60,16 +70,27 @@ public abstract class AbstractGovernanceManagerHistory extends SimpleGovernanceM
 			carver = PropertyUtil.getInstance().getProperty(STATE_CARVER_LABEL, STATE_CARVER_ORIGINAL);
 		}
 		carver = carver.trim();
+		String description;
 		if (STATE_CARVER_CONFIGURABLE.equalsIgnoreCase(carver)) {
+			this.stateCarver = STATE_CARVER_CONFIGURABLE;
 			this.carverOptions = StateCarverOptions.fromConfiguration();
-		} else if (STATE_CARVER_ORIGINAL.equalsIgnoreCase(carver)) {
+			description = "ConfigurableStateCarver (" + this.carverOptions + ")";
+		} else if (STATE_CARVER_PARAMETRIC.equalsIgnoreCase(carver)) {
+			this.stateCarver = STATE_CARVER_PARAMETRIC;
 			this.carverOptions = null;
+			ParametricStateCarver parametric = ParametricStateCarver.fromConfiguration(null);
+			description = "ParametricStateCarver (depth=" + describeDepth(parametric) + ", processFinalFields="
+					+ parametric.isProcessFinalFields() + ")";
+		} else if (STATE_CARVER_ORIGINAL.equalsIgnoreCase(carver)) {
+			this.stateCarver = STATE_CARVER_ORIGINAL;
+			this.carverOptions = null;
+			description = "StateCarver";
 		} else {
 			throw new IllegalArgumentException(STATE_CARVER_LABEL + ": unknown state carver \"" + carver
-					+ "\", expected " + STATE_CARVER_ORIGINAL + " or " + STATE_CARVER_CONFIGURABLE);
+					+ "\", expected " + STATE_CARVER_ORIGINAL + ", " + STATE_CARVER_CONFIGURABLE + " or "
+					+ STATE_CARVER_PARAMETRIC);
 		}
-		System.out.println(this.tag() + "state carver: "
-				+ (this.carverOptions == null ? "StateCarver" : "ConfigurableStateCarver (" + this.carverOptions + ")"));
+		System.out.println(this.tag() + "state carver: " + description);
 	}
 
 	@Override
@@ -98,15 +119,28 @@ public abstract class AbstractGovernanceManagerHistory extends SimpleGovernanceM
 	 * @return the state, or null if this invocation must not be evaluated
 	 */
 	protected String carveState(Context context) throws ClassNotFoundException {
-		if (this.carverOptions != null) {
+		if (STATE_CARVER_CONFIGURABLE.equals(this.stateCarver)) {
 			return new ConfigurableStateCarver(context, this.carverOptions).carveAllFields();
+		}
+		if (STATE_CARVER_PARAMETRIC.equals(this.stateCarver)) {
+			return ParametricStateCarver.fromConfiguration(context).carveAllFields();
 		}
 		return new StateCarver(context).carveAllFields();
 	}
 
 	/** @return true if the state is carved by the ConfigurableStateCarver */
 	public boolean isConfigurableStateCarver() {
-		return this.carverOptions != null;
+		return STATE_CARVER_CONFIGURABLE.equals(this.stateCarver);
+	}
+
+	/** @return the state carver chosen: {@link #STATE_CARVER_ORIGINAL}, {@link #STATE_CARVER_CONFIGURABLE} or {@link #STATE_CARVER_PARAMETRIC} */
+	public String getStateCarver() {
+		return this.stateCarver;
+	}
+
+	/** @return the depth of the configuration, or "of the Context" if it is not set */
+	private static String describeDepth(ParametricStateCarver carver) {
+		return (carver.getMaxCarvingDepth() > 0) ? String.valueOf(carver.getMaxCarvingDepth()) : "of the Context";
 	}
 
 	/**

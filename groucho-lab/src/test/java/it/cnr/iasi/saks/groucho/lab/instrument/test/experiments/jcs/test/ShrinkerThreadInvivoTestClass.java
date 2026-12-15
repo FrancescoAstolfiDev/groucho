@@ -167,7 +167,7 @@ public class ShrinkerThreadInvivoTestClass {
 					e.printStackTrace();
 					FAILED_TESTS.add(mName + " --> Reflection Error on " + fullReflectiveMethodName + " (" + e.getMessage() +")");
 				} catch (InvocationTargetException e) {
-System.out.println("stampo questo:"+e.getCause().getMessage());					
+System.out.println("printing this: "+e.getCause().getMessage());					
 					e.getCause().printStackTrace();
 					if (e.getCause() instanceof java.lang.AssertionError) {
 						FAILED_TESTS.add(fullReflectiveMethodName);						

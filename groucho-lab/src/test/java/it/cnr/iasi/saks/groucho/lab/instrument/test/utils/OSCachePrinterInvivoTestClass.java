@@ -38,7 +38,7 @@ public class OSCachePrinterInvivoTestClass {
 		if (l == null) {
 			System.out.println("lista nulla");
 		}else {
-			System.out.println("la size è :" +l.size());
+			System.out.println("the size is: " +l.size());
 		}
 		
 		HttpServletResponseWrapper par2 = (HttpServletResponseWrapper) c.getOtherReferencesInContext().get(1);

@@ -21,10 +21,11 @@ import org.junit.After;
 import org.junit.Assert;
 import org.junit.Test;
 
-import it.cnr.iasi.saks.groucho.common.ConfigurableStateCarver;
+import it.cnr.iasi.saks.groucho.lab.statecarver.ConfigurableStateCarver;
+import it.cnr.iasi.saks.groucho.lab.statecarver.ParametricStateCarver;
 import it.cnr.iasi.saks.groucho.common.Context;
 import it.cnr.iasi.saks.groucho.common.StateCarver;
-import it.cnr.iasi.saks.groucho.common.StateCarverOptions;
+import it.cnr.iasi.saks.groucho.lab.statecarver.StateCarverOptions;
 
 /**
  * The history-based Governance Managers carve the state with the carver chosen by
@@ -52,6 +53,7 @@ public class StateCarverSelectionTest {
 		System.clearProperty(AbstractGovernanceManagerHistory.STATE_CARVER_LABEL);
 		System.clearProperty(StateCarverOptions.PROCESS_FINAL_FIELDS_LABEL);
 		System.clearProperty(StateCarverOptions.PROCESS_SUPERCLASS_FIELDS_LABEL);
+		System.clearProperty(StateCarverOptions.DEPTH_LABEL);
 	}
 
 	@Test
@@ -76,6 +78,25 @@ public class StateCarverSelectionTest {
 		Assert.assertEquals(new ConfigurableStateCarver(context, StateCarverOptions.fromConfiguration()).carveAllFields(),
 				gm.carveState(context));
 		Assert.assertEquals("{counter-->2%fixed-->f%inherited-->1}", gm.carveState(context));
+	}
+
+	/** The original algorithm with the final fields: the inherited field is still skipped, as in the StateCarver. */
+	@Test
+	public void parametricStateCarver() throws Exception {
+		System.setProperty(AbstractGovernanceManagerHistory.STATE_CARVER_LABEL, "parametric");
+		System.setProperty(StateCarverOptions.PROCESS_FINAL_FIELDS_LABEL, "true");
+		System.setProperty(StateCarverOptions.PROCESS_SUPERCLASS_FIELDS_LABEL, "true");
+		System.setProperty(StateCarverOptions.DEPTH_LABEL, "4");
+		GovernanceManagerBasic gm = new GovernanceManagerBasic();
+		Context context = context();
+
+		Assert.assertFalse(gm.isConfigurableStateCarver());
+		Assert.assertEquals(AbstractGovernanceManagerHistory.STATE_CARVER_PARAMETRIC, gm.getStateCarver());
+		ParametricStateCarver carver = new ParametricStateCarver(context);
+		carver.setMaxCarvingDepth(4);
+		carver.setProcessFinalFields(true);
+		Assert.assertEquals(carver.carveAllFields(), gm.carveState(context));
+		Assert.assertEquals("{counter-->2%fixed-->f}", gm.carveState(context));
 	}
 
 	/** The queued manager inherits the choice, in probability mode too (no server). */

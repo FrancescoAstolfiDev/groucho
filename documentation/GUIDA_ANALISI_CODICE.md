@@ -1,4 +1,4 @@
-# Guida all'Analisi del Codice — GROUCHO
+ # Guida all'Analisi del Codice — GROUCHO
 
 > Guida di onboarding per chi analizza questo progetto per la prima volta.
 > Segui i moduli **in ordine**: ogni modulo assume che tu abbia già letto
