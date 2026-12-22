@@ -17,7 +17,11 @@
  */
 package it.cnr.iasi.saks.groucho.lab.instrument;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import org.objectweb.asm.AnnotationVisitor;
 import org.objectweb.asm.MethodVisitor;
@@ -39,8 +43,7 @@ public class InvivoTestAnnotatorMethodVisitor extends MethodVisitor {
 	private String internalAnnotationType;
     private boolean isAnnotationPresent;
 	
-	private String invivoTestClass;
-	private String invivoTest;	
+	private TestableInvivoModel annotationValues;
 	
 	private AnnotatedMethodModel annotatedMethodModel;
 	
@@ -92,35 +95,56 @@ public class InvivoTestAnnotatorMethodVisitor extends MethodVisitor {
 	}
 
 	private void retriveAnnotationValues() throws IllegalStateException{
-		TestableInvivoModel annotation = this.annotatedMethodModel.getAnnotation();
-		
-		this.invivoTestClass = annotation.getInvivoTestClass();
-		this.invivoTest = annotation.getInvivoTest();
-/*
- * TODO the body of this method needs to be completed in order to consider also
- * the other params of an annotation
- */
+		this.annotationValues = this.annotatedMethodModel.getAnnotation();
+		if (this.annotationValues == null) {
+			throw new IllegalStateException("No @" + TestableInVivo.class.getSimpleName() + " values configured for " + this.className + "." + this.methodName);
+		}
 	}	
 	
-	
-	private void applyInstrumentation() {
-		AnnotationVisitor av;
-		{
-			av = mv.visitAnnotation(this.internalAnnotationType, true);
-/*
- * TODO the following statements of this method needs re-factoring in order to get
- * the name of the field by means of some reflection ....		
-*/
-			av.visit("invivoTestClass", this.invivoTestClass);
-			av.visit("invivoTest", this.invivoTest);
-			
-			av.visitEnd();
+	/*
+	 * The whole context of the configured annotation: every element declared by
+	 * TestableInVivo is read, by reflection, from the field of TestableInvivoModel
+	 * with the same name. An element with no matching field, or whose value is null,
+	 * is left out, so the annotation keeps its declared default.
+	 */
+	private Map<String, Object> annotationElementValues() throws ReflectiveOperationException {
+		Map<String, Object> values = new LinkedHashMap<String, Object>();
+		for (Method element : TestableInVivo.class.getDeclaredMethods()) {
+			String name = element.getName();
+			Field field;
+			try {
+				field = TestableInvivoModel.class.getDeclaredField(name);
+			} catch (NoSuchFieldException e) {
+				continue;
+			}
+			field.setAccessible(true);
+			Object value = field.get(this.annotationValues);
+			if (value != null) {
+				values.put(name, value);
+			}
 		}
+		return values;
 	}
 
-	private void instrumentingMessage() {
+	private void applyInstrumentation() throws ReflectiveOperationException {
+		AnnotationVisitor av = mv.visitAnnotation(this.internalAnnotationType, true);
+		for (Map.Entry<String, Object> entry : this.annotationElementValues().entrySet()) {
+			av.visit(entry.getKey(), entry.getValue());
+		}
+		av.visitEnd();
+	}
+
+	private void instrumentingMessage() throws ReflectiveOperationException {
 		String retrivedSignatureAsAString = Arrays.toString(this.methodSignature);
-		System.out.println("["+this.getClass().getName() +"] Annotating as "+TestableInVivo.class.getName() + " - " + this.className + "." + this.methodName +"("+ retrivedSignatureAsAString +")");		
+		StringBuilder elements = new StringBuilder();
+		for (Map.Entry<String, Object> entry : this.annotationElementValues().entrySet()) {
+			if (elements.length() > 0) {
+				elements.append(", ");
+			}
+			elements.append(entry.getKey()).append("=").append(entry.getValue());
+		}
+		System.out.println("[" + this.getClass().getName() + "] Annotating as @" + TestableInVivo.class.getName()
+				+ "(" + elements + ") - " + this.className + "." + this.methodName + "(" + retrivedSignatureAsAString + ")");
 	}
 
 	private boolean isMethodSubjectToInvivo() {		

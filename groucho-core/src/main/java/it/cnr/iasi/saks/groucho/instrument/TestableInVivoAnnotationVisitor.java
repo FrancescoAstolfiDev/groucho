@@ -77,12 +77,17 @@ public class TestableInVivoAnnotationVisitor extends AnnotationVisitor{
 //	        }
 //	 }
 	
-		public String getAnnotationValues(String name) throws IllegalStateException{
+
+		public String getAnnotationValues(String name) throws IllegalStateException {
 			String value = this.values.get(name);
-			if (value == null){
-				throw new IllegalStateException("Attributes for " + TestableInVivo.class.getName() + "cannot be null");
-			} 
+			if (value == null) {
+				try {
+					Object def = TestableInVivo.class.getMethod(name).getDefaultValue();
+					if (def != null) return def.toString();
+				} catch (NoSuchMethodException e) { /* falls through */ }
+				throw new IllegalStateException("Attribute " + name + " of " + TestableInVivo.class.getName() + " cannot be null");
+			}
 			return value;
 		}
-	
+
 }

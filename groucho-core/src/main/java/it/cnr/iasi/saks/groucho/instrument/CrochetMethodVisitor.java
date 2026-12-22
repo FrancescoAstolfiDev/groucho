@@ -40,8 +40,9 @@ public class CrochetMethodVisitor extends MethodVisitor {
 	
 	private boolean isAnnotationValid;
 	private String invivoTestClass;
-	private String invivoTest;	
-	
+	private String invivoTest;
+	private int carvingDepth;
+
 	public CrochetMethodVisitor(MethodVisitor mv, String className, String methodName, Type[] signature) {
 		super(Opcodes.ASM5, mv);
 
@@ -100,6 +101,7 @@ public class CrochetMethodVisitor extends MethodVisitor {
  */
 		this.invivoTestClass = this.annVisitor.getAnnotationValues("invivoTestClass");
 		this.invivoTest = this.annVisitor.getAnnotationValues("invivoTest");
+		this.carvingDepth = Integer.parseInt(this.annVisitor.getAnnotationValues("carvingDepth"));
 	}	
 
 	private void applyInstrumentation() {
@@ -122,8 +124,9 @@ public class CrochetMethodVisitor extends MethodVisitor {
 			mv.visitLdcInsn(signatureAsString);
 			mv.visitLdcInsn(this.invivoTestClass);
 			mv.visitLdcInsn(this.invivoTest);
-			mv.visitVarInsn(Opcodes.ALOAD, lstIndex);			
-			mv.visitMethodInsn(Opcodes.INVOKESTATIC, "it/cnr/iasi/saks/groucho/instrument/CrochetMethodVisitor", "invokeCallback", "(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)V", false);
+			mv.visitLdcInsn(this.carvingDepth);
+			mv.visitVarInsn(Opcodes.ALOAD, lstIndex);
+		mv.visitMethodInsn(Opcodes.INVOKESTATIC, "it/cnr/iasi/saks/groucho/instrument/CrochetMethodVisitor", "invokeCallback", "(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/util/List;)V", false);
 	}
 
 	private void injectActualParametersInTheContext(int lstIndex) {
@@ -239,6 +242,18 @@ public class CrochetMethodVisitor extends MethodVisitor {
 //		if (gm.evaluateActivation(context)){
 			gm.runInvivoTestingSession(context);
 //		}	
+	}
+
+	public static void invokeCallback(Object instObj, String instClass, String instMethod, String instMethodSignature,
+									  String testClass, String testMethod, int carvingDepth, List<Object> lstOtherReferencesInContext) {
+		System.out.println("Enabling callback for: "+ instObj.toString() + ", " + instClass + ", " + instMethod + "( "+instMethodSignature+")");
+		System.out.println("\t testing with: "+ testClass + ", " + testMethod + " (carvingDepth=" + carvingDepth + ")");
+
+		Context context = new Context(instObj, instClass, instMethod, testClass, testMethod, carvingDepth);
+		context.setOtherReferencesInContext(lstOtherReferencesInContext);
+
+		AbstractGovernanceManager gm = GovernanceManagerFactory.getInstance().getGovernanceManager();
+		gm.runInvivoTestingSession(context);
 	}
 	
 	public static void invokeCallback(Object instObj, String instClass, String instMethod, String instMethodSignature, String testClass, String testMethod, List<Object> lstOtherReferencesInContext) {
